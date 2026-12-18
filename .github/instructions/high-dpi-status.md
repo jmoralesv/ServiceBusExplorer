@@ -44,11 +44,21 @@ PR1 moves 46 designers from `AutoScaleMode.Font` to `Dpi` and keeps each file's 
 | `Forms/CreateEventGridTopicForm.Designer.cs` | Already `Dpi` with 144×144 upstream; PR1 does not change this designer |
 | `Forms/CreateEventGridSubscriptionForm.Designer.cs` | Already `Dpi` with 144×144 upstream; PR1 does not change this designer |
 
-**Testing scope:** PR1 changes these designer files now, but their visual testing belongs to the future layers or steps that address each screen; PR1 does not claim them as verified. The same applies to the other designers PR1 switches. In their own files, the 21 user controls get only this switch (shared controls such as Grouper and HeaderPanel still change in PR1); the 25 forms also start deriving from `DpiAwareForm`. PR1's own visual gate covers the main window (menus, TreeView filter box, Dashboard) and the Connect and Event Grid Connect dialogs.
+**Testing scope:** PR1 changes these designer files now, but their visual testing belongs to the future layers or steps that address each screen; PR1 does not claim them as verified. The same applies to the other designers PR1 switches. In their own files, the 21 user controls get only this switch (shared controls such as Grouper and HeaderPanel still change in PR1); the 25 forms also start deriving from `DpiAwareForm` (see "Forms moved to DpiAwareForm in PR1"). PR1's own visual gate covers the main window (menus, TreeView filter box, Dashboard) and the Connect and Event Grid Connect dialogs.
 
 None of the six designers above has had a dedicated visual pass, and the layer plan does not yet assign the Event Grid screens to a specific layer. When they are addressed, compare each one side by side with GA at 100% and 150%, both launched on and moved to each monitor. Then decide whether to keep the 144-DPI baseline or normalize the designer to 96 DPI together with all its stored metrics.
 
 Related exceptions: `HandleRuleControl` intentionally stays at `AutoScaleMode.None` (layer 440-2), and `EventGridConnectForm`'s settings Grouper uses `AutoScaleMode.None` because the dialog restores its logical layout manually.
+
+## Forms moved to DpiAwareForm in PR1
+
+PR1 changes the base class of all 28 forms from `Form` to `DpiAwareForm`, which gives each of them the startup DPI correction and the monitor-change handling. This is a behavior change on top of the designer switch: 25 of these forms also get the switch above, and three (`CreateEventGridTopicForm`, `CreateEventGridSubscriptionForm`, `ReceiveEventForm`) already used `Dpi` in their designers.
+
+| Forms | PR1 change | Visual status |
+|---|---|---|
+| `MainForm`, `ConnectForm`, `EventGridConnectForm` | Base class, designer switch, and layout rework | Verified at 100% and 150%, launched on and moved between monitors |
+| `ChangeStatusForm`, `ClipboardForm`, `DeleteForm`, `NewVersionAvailableForm`, `ParameterForm`, `SelectEntityForm` | Base class, designer switch, and PR1 layout code | Not verified in the current build; `ParameterForm` and `DeleteForm` were seen only at 150% in Round 6, before the `DpiAwareForm` base existed. These are PR1's own changes, so check them at 100% and 150% before opening PR1 |
+| The other 19: `AboutForm`, `ChangeQueueStatusForm`, `CollectionEditorForm`, `ContainerForm`, `CreateEventGridSubscriptionForm`, `CreateEventGridTopicForm`, `DateTimeForm`, `DateTimeRangeForm`, `EventDataForm`, `FilterForm`, `MessageForm`, `OptionForm`, `PublishEventForm`, `ReceiveEventForm`, `ReceiveModeForm`, `RegistrationForm`, `RegistrationsForm`, `TextForm`, `UploadCertificateForm` | Base class only, plus the designer switch for the 16 whose designers used `Font` (`FilterForm` also drops two unused `using` directives) | Not verified. Before opening PR1, spot-check a few at 100% or state in the PR description that they have not been checked; their detailed testing belongs to later layers |
 
 ## 440-1-foundation — current branch
 
@@ -60,7 +70,7 @@ The branch is based on `fork-tooling` and contains product changes only; all for
 - `OnDpiChanged`: base + `OnDpiScaleChanged()` + `PerformLayout()` + `Invalidate(true)`.
 - `OnDpiScaleChanged()`: virtual hook for DPI-dependent metrics, runs at startup (post-correction) and on every monitor move. MainForm override: TreeView ItemHeight, mainMenuStrip/statusStrip ImageScalingSize, components loop for context menus, `dashboardControl.UpdateDpiMetrics()`.
 - Child-handle timing: at the form's `OnHandleCreated`, child handles don't exist yet → child controls needing DPI metrics (DashboardControl) override their own `OnHandleCreated`.
-- Helpers (internal static): `GetCurrentDpi(Control)` (falls back to systemDpi when handle-less), `ScaleToCurrentDpi`, `ScaleBitmapToCurrentDpi`; protected `ScaleTreeViewItemHeight(TreeView)`.
+- Shared helpers live in `UIHelpers/DpiAwareHelper.cs` (internal static), moved there by "Move DPI helpers from DpiAwareForm to DpiAwareHelper": `SystemDpi`, `GetCurrentDpi(Control)` (window DPI from `GetDpiForWindow`, falling back to the system DPI before the handle exists), `ScaleToCurrentDpi`, `ScaleBetweenDpi`, `ScaleFontSizeForCurrentDpi`, and `ScaleBitmapToCurrentDpi`. The `GetDpiForWindow` P/Invoke is in `UIHelpers/NativeMethods.cs`. `DpiAwareForm` keeps the protected `ScaleTreeViewItemHeight(TreeView)` and `SynchronizeDpiAutoScaleDimensions(int)`.
 
 ## Root causes already found (do not rediscover)
 
@@ -151,10 +161,11 @@ The user visually confirmed the dialog matches GA at 100% and 150%, launched on 
 
 ## What remains before PR1 (upstream)
 
-1. **Foundation visual gate**: done. The user has confirmed the filter textbox, menus, Dashboard, Connect, and Event Grid Connect dialogs. The ThinkPad P16 4K@250% remains untested (the layer minimum is FullHD@100% plus one 4K monitor).
-2. **Final diff review**: the user reviews the `440-1-foundation` product diff against `upstream/main` (GitHub compare view or Visual Studio).
-3. **Create `pr/440-1-foundation`**: start from a fresh `upstream/main`, then cherry-pick and consolidate the product commits from `440-1-foundation` into a few reviewable commits. Do not include `fork-tooling` files (this file, `high-dpi-plan.md`, `copilot-instructions.md`, `csharp.instructions.md`).
-4. **Open the upstream PR** to `paolosalvatori/ServiceBusExplorer` referencing issue #440, only after the user approves. Ask maintainers about the merge strategy on #440 at that point, not before.
+1. **Foundation visual gate**: done for the main window (menus, TreeView filter box, Dashboard) and the Connect and Event Grid Connect dialogs. The ThinkPad P16 4K@250% remains untested (the layer minimum is FullHD@100% plus one 4K monitor).
+2. **Final diff review**: in progress. The user reviews the product diff in the GitHub compare view (`fork-tooling...440-1-foundation`) or Visual Studio. Findings so far: the 144-DPI designers (watchlist above) and moving the static DPI helpers out of `DpiAwareForm` (done in "Move DPI helpers from DpiAwareForm to DpiAwareHelper").
+3. **Visual check after the helper move** (planned for the weekend): the move changes no logic, and the build and tests pass. At 100% and 150%, check the screens that call the helpers: the main window (Dashboard toolbar and grid, Grouper headers, HeaderPanel), Connect, Event Grid Connect (including the initial Subscription ID focus), `ParameterForm`, `DeleteForm`, `ChangeStatusForm`, and `ClipboardForm`. In the same session, check `NewVersionAvailableForm` and `SelectEntityForm`, and spot-check a few of the 19 base-class-only forms (see "Forms moved to DpiAwareForm in PR1").
+4. **Create `pr/440-1-foundation`**: start from a fresh `upstream/main`, then cherry-pick and consolidate the product commits from `440-1-foundation` into a few reviewable commits. Do not include `fork-tooling` files (this file, `high-dpi-plan.md`, `copilot-instructions.md`, `csharp.instructions.md`). On 2026-12-17, `upstream/main` had 266 commits since this branch's base (2026-07-17) and changed 39 of the 87 files PR1 touched, so expect conflicts and repeat a short visual check at 100% and on one 4K monitor after porting.
+5. **Open the upstream PR** to `paolosalvatori/ServiceBusExplorer` referencing issue #440, only after the user approves. In the description, state which forms were verified and which were not (see "Forms moved to DpiAwareForm in PR1"). Ask maintainers about the merge strategy on #440 at that point, not before.
 
 ## Build / test / conventions
 

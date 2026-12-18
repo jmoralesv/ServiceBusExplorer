@@ -77,7 +77,7 @@ dotnet test -c Release
 - **Cross-monitor moves**: custom-painted controls with hardcoded logical sizes (Grouper, HeaderPanel, tab strips) must recompute on `DpiChanged` (form-level or per-control) using the new `DeviceDpi` / `LogicalToDeviceUnits`, then re-layout and repaint.
 - **Framework helpers**: Use .NET Framework high-DPI APIs such as `LogicalToDeviceUnits` and `ScaleBitmapLogicalToDevice`
 - **Layout strategy**: Prefer `TableLayoutPanel` for scaling/resizing child controls instead of custom paint/resize logic where possible
-- **Centralize calculations**: Put DPI math in helpers (e.g., `HeaderPanel.LogicalToDeviceUnits`) rather than repeating it per form
+- **Centralize calculations**: Put shared DPI math in `UIHelpers/DpiAwareHelper.cs` rather than repeating it per form or control
 - **App config**: Keep `DpiAwareness=PerMonitorV2` and `EnableWindowsFormsHighDpiAutoResizing=true` in `App.config`.
 
 ### Shared Monitor Test Matrix (Acceptance)
