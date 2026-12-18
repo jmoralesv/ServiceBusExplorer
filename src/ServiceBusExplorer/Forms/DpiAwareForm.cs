@@ -1,7 +1,7 @@
 using System;
 using System.Drawing;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 
 namespace ServiceBusExplorer.Forms
 {
@@ -13,12 +13,8 @@ namespace ServiceBusExplorer.Forms
     public class DpiAwareForm : Form
     {
         private const int TreeViewLogicalItemHeight = 20;
-        private static readonly int systemDpi = GetSystemDpi();
         private bool startupDpiCorrected;
         private int lastObservedWindowDpi;
-
-        [DllImport("user32.dll")]
-        private static extern uint GetDpiForWindow(IntPtr hwnd);
 
         protected override void OnHandleCreated(EventArgs e)
         {
@@ -29,11 +25,11 @@ namespace ServiceBusExplorer.Forms
             }
 
             startupDpiCorrected = true;
-            var windowDpi = (int)GetDpiForWindow(Handle);
+            var windowDpi = DpiAwareHelper.GetCurrentDpi(this);
             lastObservedWindowDpi = windowDpi;
-            if (windowDpi != systemDpi)
+            if (windowDpi != DpiAwareHelper.SystemDpi)
             {
-                var factor = (float)windowDpi / systemDpi;
+                var factor = (float)windowDpi / DpiAwareHelper.SystemDpi;
                 Scale(new SizeF(factor, factor));
             }
 
@@ -47,7 +43,7 @@ namespace ServiceBusExplorer.Forms
         {
             var handlesDpiScaleManually = HandlesDpiScaleManually;
             var previousWindowDpi = lastObservedWindowDpi > 0 ? lastObservedWindowDpi : e.DeviceDpiOld;
-            var windowDpi = GetCurrentDpi(this);
+            var windowDpi = DpiAwareHelper.GetCurrentDpi(this);
             var frameworkScaleFactor = e.DeviceDpiOld > 0
                 ? (float)e.DeviceDpiNew / e.DeviceDpiOld
                 : 1.0F;
@@ -68,9 +64,9 @@ namespace ServiceBusExplorer.Forms
 
             OnDpiScaleChanged();
             PerformLayout();
-            SynchronizeDpiAutoScaleDimensions(handlesDpiScaleManually ? DeviceDpi : GetCurrentDpi(this));
+            SynchronizeDpiAutoScaleDimensions(handlesDpiScaleManually ? DeviceDpi : DpiAwareHelper.GetCurrentDpi(this));
             Invalidate(true);
-            lastObservedWindowDpi = GetCurrentDpi(this);
+            lastObservedWindowDpi = DpiAwareHelper.GetCurrentDpi(this);
         }
 
         protected override void OnLocationChanged(EventArgs e)
@@ -81,7 +77,7 @@ namespace ServiceBusExplorer.Forms
                 return;
             }
 
-            var windowDpi = GetCurrentDpi(this);
+            var windowDpi = DpiAwareHelper.GetCurrentDpi(this);
             if (windowDpi != lastObservedWindowDpi)
             {
                 lastObservedWindowDpi = windowDpi;
@@ -100,45 +96,9 @@ namespace ServiceBusExplorer.Forms
 
         protected int LastObservedWindowDpi => lastObservedWindowDpi;
 
-        internal static int GetCurrentDpi(Control control)
-        {
-            return control.IsHandleCreated ? (int)GetDpiForWindow(control.Handle) : systemDpi;
-        }
-
         protected void SynchronizeDpiAutoScaleDimensions(int dpi)
         {
             SynchronizeDpiAutoScaleDimensions(this, dpi);
-        }
-
-        internal static int ScaleToCurrentDpi(Control control, int logicalValue)
-        {
-            return (int)Math.Round(logicalValue * GetCurrentDpi(control) / 96.0);
-        }
-
-        internal static int ScaleBetweenDpi(int value, int sourceDpi, int targetDpi)
-        {
-            return sourceDpi > 0
-                ? (int)Math.Round(value * (double)targetDpi / sourceDpi)
-                : value;
-        }
-
-        internal static float ScaleFontSizeForCurrentDpi(Control control, float logicalSizeInPoints)
-        {
-            return logicalSizeInPoints * GetCurrentDpi(control) / systemDpi;
-        }
-
-        internal static void ScaleBitmapToCurrentDpi(Control control, ref Bitmap bitmap)
-        {
-            var factor = GetCurrentDpi(control) / 96.0;
-            if (factor == 1.0)
-            {
-                return;
-            }
-            var scaled = new Bitmap(bitmap,
-                (int)Math.Round(bitmap.Width * factor),
-                (int)Math.Round(bitmap.Height * factor));
-            bitmap.Dispose();
-            bitmap = scaled;
         }
 
         // Rows must fit the 16px node icons too: the designer ItemHeight (20 logical px) is the
@@ -146,9 +106,9 @@ namespace ServiceBusExplorer.Forms
         // monitor the window is on; Font.Height uses the DPI captured when the Font was created.
         protected void ScaleTreeViewItemHeight(TreeView treeView)
         {
-            var dpi = GetCurrentDpi(this);
+            var dpi = DpiAwareHelper.GetCurrentDpi(this);
             treeView.ItemHeight = Math.Max((int)Math.Ceiling(treeView.Font.GetHeight(dpi)),
-                ScaleToCurrentDpi(this, TreeViewLogicalItemHeight));
+                DpiAwareHelper.ScaleToCurrentDpi(this, TreeViewLogicalItemHeight));
         }
 
         private static void SynchronizeDpiAutoScaleDimensions(Control control, int dpi)
@@ -170,14 +130,6 @@ namespace ServiceBusExplorer.Forms
             foreach (Control child in control.Controls)
             {
                 child.Scale(new SizeF(factor, factor));
-            }
-        }
-
-        private static int GetSystemDpi()
-        {
-            using (var probe = new Control())
-            {
-                return probe.DeviceDpi;
             }
         }
     }

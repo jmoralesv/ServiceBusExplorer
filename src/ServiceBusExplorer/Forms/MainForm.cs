@@ -6910,8 +6910,8 @@ namespace ServiceBusExplorer.Forms
         {
             if (!dpiLayoutInitialized)
             {
-                SetSplitterDistance(mainSplitContainer, DpiAwareForm.ScaleToCurrentDpi(this, mainSplitterDistance));
-                SetSplitterDistance(splitContainer, DpiAwareForm.ScaleToCurrentDpi(this, splitterContainerDistance));
+                SetSplitterDistance(mainSplitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, mainSplitterDistance));
+                SetSplitterDistance(splitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, splitterContainerDistance));
                 dpiLayoutInitialized = true;
             }
 
@@ -6931,8 +6931,8 @@ namespace ServiceBusExplorer.Forms
 
         private void setDefaultLayouToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            SetSplitterDistance(mainSplitContainer, DpiAwareForm.ScaleToCurrentDpi(this, mainSplitterDistance));
-            SetSplitterDistance(splitContainer, DpiAwareForm.ScaleToCurrentDpi(this, splitterContainerDistance));
+            SetSplitterDistance(mainSplitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, mainSplitterDistance));
+            SetSplitterDistance(splitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, splitterContainerDistance));
             SetFontSize(lstLog, logFontSize);
             SetFontSize(serviceBusTreeView, treeViewFontSize);
             UpdateTreeViewItemHeight();
@@ -6940,7 +6940,7 @@ namespace ServiceBusExplorer.Forms
 
         private void SetFontSize(Control control, decimal fontSize)
         {
-            var effectiveFontSize = DpiAwareForm.ScaleFontSizeForCurrentDpi(this, (float)fontSize);
+            var effectiveFontSize = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, (float)fontSize);
             if (Math.Abs((decimal)control.Font.SizeInPoints - (decimal)effectiveFontSize) < 0.01m)
             {
                 return;
@@ -6952,7 +6952,7 @@ namespace ServiceBusExplorer.Forms
         private void SetHeaderPanelFont(HeaderPanel headerPanel, decimal logicalFontSize)
         {
             var logicalFont = logicalHeaderFonts[headerPanel];
-            var effectiveFontSize = DpiAwareForm.ScaleFontSizeForCurrentDpi(this, (float)logicalFontSize);
+            var effectiveFontSize = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, (float)logicalFontSize);
             var effectiveFont = Math.Abs(effectiveFontSize - (float)logicalFontSize) < 0.01F
                 ? logicalFont
                 : new Font(logicalFont.FontFamily, effectiveFontSize, logicalFont.Style, GraphicsUnit.Point);
@@ -7061,7 +7061,7 @@ namespace ServiceBusExplorer.Forms
 
         private void LayoutMainSplitContainer()
         {
-            var margin = DpiAwareForm.ScaleToCurrentDpi(this, 16);
+            var margin = DpiAwareHelper.ScaleToCurrentDpi(this, 16);
             var top = mainMenuStrip.Bottom + margin;
             var width = ClientSize.Width - margin * 2;
             var height = statusStrip.Top - top;

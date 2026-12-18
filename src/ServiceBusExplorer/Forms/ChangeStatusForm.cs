@@ -24,6 +24,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 using Microsoft.ServiceBus.Messaging;
 
 #endregion
@@ -61,7 +62,7 @@ namespace ServiceBusExplorer.Forms
                 lblMessage.Text = string.Format(SetStatusFormat, entityType ?? Unknown, entityName ?? Unknown, desiredStatus.ToString());
             }
             
-            Width = lblMessage.Width + DpiAwareForm.ScaleToCurrentDpi(this, widthPadding);
+            Width = lblMessage.Width + DpiAwareHelper.ScaleToCurrentDpi(this, widthPadding);
         }
         #endregion
 

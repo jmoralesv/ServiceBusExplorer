@@ -26,6 +26,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 
 #endregion
 
@@ -53,15 +54,15 @@ namespace ServiceBusExplorer.Forms
             this.canBeNullList = canBeNullList;
 
             var positionX = 16;
-            var labelY = DpiAwareForm.ScaleToCurrentDpi(this, 16);
+            var labelY = DpiAwareHelper.ScaleToCurrentDpi(this, 16);
             var labelWidth = 400;
-            var labelHeight = DpiAwareForm.ScaleToCurrentDpi(this, 20);
-            var labelYStep = DpiAwareForm.ScaleToCurrentDpi(this, 48);
+            var labelHeight = DpiAwareHelper.ScaleToCurrentDpi(this, 20);
+            var labelYStep = DpiAwareHelper.ScaleToCurrentDpi(this, 48);
 
-            var textBoxY = DpiAwareForm.ScaleToCurrentDpi(this, 32);
-            var textBoxWidth = mainPanel.Size.Width - DpiAwareForm.ScaleToCurrentDpi(this, 32);
-            var textBoxHeight = DpiAwareForm.ScaleToCurrentDpi(this, 24);
-            var textBoxYStep = DpiAwareForm.ScaleToCurrentDpi(this, 48);
+            var textBoxY = DpiAwareHelper.ScaleToCurrentDpi(this, 32);
+            var textBoxWidth = mainPanel.Size.Width - DpiAwareHelper.ScaleToCurrentDpi(this, 32);
+            var textBoxHeight = DpiAwareHelper.ScaleToCurrentDpi(this, 24);
+            var textBoxYStep = DpiAwareHelper.ScaleToCurrentDpi(this, 48);
 
             for (var i = 0; i < parameterNameList.Count; i++)
             {

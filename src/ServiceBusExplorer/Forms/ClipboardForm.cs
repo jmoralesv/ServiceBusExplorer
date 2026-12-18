@@ -24,6 +24,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 
 #endregion
 
@@ -38,7 +39,7 @@ namespace ServiceBusExplorer.Forms
         {
             InitializeComponent();
             lblUrl.Text = string.Format(url);
-            Width = lblUrl.Width + DpiAwareForm.ScaleToCurrentDpi(this, widthPadding);
+            Width = lblUrl.Width + DpiAwareHelper.ScaleToCurrentDpi(this, widthPadding);
         }
         #endregion
 

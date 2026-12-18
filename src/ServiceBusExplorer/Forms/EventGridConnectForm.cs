@@ -1,4 +1,5 @@
 ﻿using ServiceBusExplorer.Helpers;
+using ServiceBusExplorer.UIHelpers;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -33,10 +34,10 @@ namespace ServiceBusExplorer.Forms
 
         protected override void OnDpiScaleChanged()
         {
-            var dpi = GetCurrentDpi(this);
-            int ScaleLogical(int value) => ScaleBetweenDpi(value, 96, dpi);
+            var dpi = DpiAwareHelper.GetCurrentDpi(this);
+            int ScaleLogical(int value) => DpiAwareHelper.ScaleBetweenDpi(value, 96, dpi);
             var previousFont = dpiAdjustedFont;
-            var fontSize = ScaleFontSizeForCurrentDpi(this, 8.25F);
+            var fontSize = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, 8.25F);
             // Control.Font may retain an equal existing font, so reuse it until its size changes.
             if (dpiAdjustedFont == null || Math.Abs(dpiAdjustedFont.SizeInPoints - fontSize) > 0.01F)
             {

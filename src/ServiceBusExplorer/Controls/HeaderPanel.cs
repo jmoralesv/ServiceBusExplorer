@@ -25,6 +25,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 
 #endregion
 
@@ -58,7 +59,7 @@ namespace ServiceBusExplorer.Controls
         [Browsable(true), Category("Custom")]
         public int HeaderHeight
         {
-            get { return ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, headerHeight); }
+            get { return DpiAwareHelper.ScaleToCurrentDpi(this, headerHeight); }
             set
             {
                 headerHeight = value;
@@ -139,10 +140,10 @@ namespace ServiceBusExplorer.Controls
         protected override void OnLayout(LayoutEventArgs levent)
         {
             var padding = new Padding(
-                ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, 5),
-                ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, headerHeight + 4),
-                ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, 5),
-                ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, 4));
+                DpiAwareHelper.ScaleToCurrentDpi(this, 5),
+                DpiAwareHelper.ScaleToCurrentDpi(this, headerHeight + 4),
+                DpiAwareHelper.ScaleToCurrentDpi(this, 5),
+                DpiAwareHelper.ScaleToCurrentDpi(this, 4));
             if (Padding != padding)
             {
                 Padding = padding;
@@ -206,7 +207,7 @@ namespace ServiceBusExplorer.Controls
             {
                 var bitmap = new Bitmap(icon);
                 bitmap.MakeTransparent(iconTransparentColor);
-                ServiceBusExplorer.Forms.DpiAwareForm.ScaleBitmapToCurrentDpi(this, ref bitmap);
+                DpiAwareHelper.ScaleBitmapToCurrentDpi(this, ref bitmap);
                 iconBitmap?.Dispose();
                 iconBitmap = bitmap;
                 var point = new Point(4, (HeaderHeight - bitmap.Height) / 2);

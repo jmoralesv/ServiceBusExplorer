@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 
 namespace ServiceBusExplorer.Controls
 {
@@ -79,9 +80,9 @@ namespace ServiceBusExplorer.Controls
                 return;
             }
 
-            toolbarPanel.Height = ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, LogicalToolbarHeight);
-            warningPanel.Height = ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, LogicalWarningPanelHeight);
-            hintLabel.Height = ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, LogicalHintHeight);
+            toolbarPanel.Height = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalToolbarHeight);
+            warningPanel.Height = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalWarningPanelHeight);
+            hintLabel.Height = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalHintHeight);
 
             var previousDpiFonts = dpiAdjustedFonts.ToArray();
             dpiAdjustedFonts.Clear();
@@ -100,11 +101,11 @@ namespace ServiceBusExplorer.Controls
             statusLabel.Font = currentToolbarFont;
             contextMenu.Font = currentToolbarFont;
             refreshButton.Size = new Size(
-                ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, 75),
-                ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, 24));
-            intervalComboBox.Width = ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, 90);
+                DpiAwareHelper.ScaleToCurrentDpi(this, 75),
+                DpiAwareHelper.ScaleToCurrentDpi(this, 24));
+            intervalComboBox.Width = DpiAwareHelper.ScaleToCurrentDpi(this, 90);
             intervalComboBox.Height = Math.Max(
-                ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, 24),
+                DpiAwareHelper.ScaleToCurrentDpi(this, 24),
                 intervalComboBox.PreferredHeight);
 
             dataGridView.ColumnHeadersDefaultCellStyle.Font = currentHeaderFont;
@@ -129,13 +130,13 @@ namespace ServiceBusExplorer.Controls
                 warningPanel.Controls[0].Font = currentWarningFont;
             }
 
-            var headerHeight = ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, LogicalGridColumnHeaderHeight);
+            var headerHeight = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalGridColumnHeaderHeight);
             if (dataGridView.ColumnHeadersHeight != headerHeight)
             {
                 dataGridView.ColumnHeadersHeight = headerHeight;
             }
 
-            var rowHeight = ServiceBusExplorer.Forms.DpiAwareForm.ScaleToCurrentDpi(this, LogicalGridRowHeight);
+            var rowHeight = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalGridRowHeight);
             dataGridView.RowTemplate.Height = rowHeight;
             foreach (DataGridViewRow row in dataGridView.Rows)
             {
@@ -170,7 +171,7 @@ namespace ServiceBusExplorer.Controls
 
         private Font GetDpiAdjustedFont(Font logicalFont)
         {
-            var size = ServiceBusExplorer.Forms.DpiAwareForm.ScaleFontSizeForCurrentDpi(this, logicalFont.SizeInPoints);
+            var size = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, logicalFont.SizeInPoints);
             if (Math.Abs(size - logicalFont.SizeInPoints) < 0.01F)
             {
                 return logicalFont;

@@ -25,6 +25,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using ServiceBusExplorer.Helpers;
+using ServiceBusExplorer.UIHelpers;
 
 #endregion
 
@@ -51,7 +52,7 @@ namespace ServiceBusExplorer.Forms
         {
             InitializeComponent();
             lblMessage.Text = string.Format(message);
-            Width = lblMessage.Width + DpiAwareForm.ScaleToCurrentDpi(this, widthPadding);
+            Width = lblMessage.Width + DpiAwareHelper.ScaleToCurrentDpi(this, widthPadding);
         }
 
         public DeleteForm(string entityName, string entityType)
@@ -60,7 +61,7 @@ namespace ServiceBusExplorer.Forms
             lblMessage.Text = string.Format(MessageFormat,
                                             entityType ?? Unknown,
                                             entityName ?? Unknown);
-            Width = lblMessage.Width + DpiAwareForm.ScaleToCurrentDpi(this, widthPadding);
+            Width = lblMessage.Width + DpiAwareHelper.ScaleToCurrentDpi(this, widthPadding);
         }
         #endregion
 

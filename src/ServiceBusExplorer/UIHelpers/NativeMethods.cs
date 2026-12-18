@@ -42,6 +42,9 @@ namespace ServiceBusExplorer.UIHelpers
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         internal static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
 
+        [DllImport("user32.dll")]
+        internal static extern uint GetDpiForWindow(IntPtr hwnd);
+
         internal const int EM_SETCUEBANNER = 0x1501;
 
         #endregion
