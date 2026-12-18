@@ -33,16 +33,20 @@ Do NOT blind cherry-pick: the 2024 base is far behind current `main` (Dashboard 
 
 Most forms and controls store 96-DPI layouts (`AutoScaleDimensions = 96F, 96F`). The Event Grid designers below store 150% layouts (`144F, 144F`), so WinForms scales them by `runtime DPI ÷ 144`. Changing only their baseline to 96 would make them 1.5× too large; normalizing them requires converting their stored sizes, locations, margins, and paddings as well.
 
+PR1 moves 46 designers from `AutoScaleMode.Font` to `Dpi` and keeps each file's design DPI: 42 go from `6F, 13F` (100%) to `96F, 96F`, and four go from `9F, 20F` (150%) to `144F, 144F`. The commit "Enable PerMonitorV2 DPI awareness on .NET Framework 4.8" switches `MainForm` and `ContainerForm`; "Switch all forms and controls to AutoScaleMode.Dpi" switches the other 44. Commits are cited by title because their hashes change on every rebase and when PR1's commits are consolidated.
+
 | Designer file (`src/ServiceBusExplorer/`) | Origin of the 144-DPI baseline |
 |---|---|
-| `Controls/HandleEventGridNamespaceControl.Designer.cs` | `9a5a72a` converted `AutoScaleMode.Font` (9×20, authored at 150%) to `Dpi` with 144×144 |
-| `Controls/HandleEventGridTopicControl.Designer.cs` | Same conversion in `9a5a72a` |
-| `Controls/HandleEventGridSubscriptionControl.Designer.cs` | Same conversion in `9a5a72a` |
-| `Forms/PublishEventForm.Designer.cs` | Same conversion in `9a5a72a` |
-| `Forms/CreateEventGridTopicForm.Designer.cs` | Already `Dpi` with 144×144 upstream |
-| `Forms/CreateEventGridSubscriptionForm.Designer.cs` | Already `Dpi` with 144×144 upstream |
+| `Controls/HandleEventGridNamespaceControl.Designer.cs` | "Switch all forms and controls to AutoScaleMode.Dpi" converted `AutoScaleMode.Font` (9×20, authored at 150%) to `Dpi` with 144×144 |
+| `Controls/HandleEventGridTopicControl.Designer.cs` | Same conversion |
+| `Controls/HandleEventGridSubscriptionControl.Designer.cs` | Same conversion |
+| `Forms/PublishEventForm.Designer.cs` | Same conversion |
+| `Forms/CreateEventGridTopicForm.Designer.cs` | Already `Dpi` with 144×144 upstream; PR1 does not change this designer |
+| `Forms/CreateEventGridSubscriptionForm.Designer.cs` | Already `Dpi` with 144×144 upstream; PR1 does not change this designer |
 
-None of these has had a dedicated visual pass. When the Event Grid screens are addressed, compare each one side by side with GA at 100% and 150%, both launched on and moved to each monitor. Then decide whether to keep the 144-DPI baseline or normalize the designer to 96 DPI together with all its stored metrics.
+**Testing scope:** PR1 changes these designer files now, but their visual testing belongs to the future layers or steps that address each screen; PR1 does not claim them as verified. The same applies to the other designers PR1 switches. In their own files, the 21 user controls get only this switch (shared controls such as Grouper and HeaderPanel still change in PR1); the 25 forms also start deriving from `DpiAwareForm`. PR1's own visual gate covers the main window (menus, TreeView filter box, Dashboard) and the Connect and Event Grid Connect dialogs.
+
+None of the six designers above has had a dedicated visual pass, and the layer plan does not yet assign the Event Grid screens to a specific layer. When they are addressed, compare each one side by side with GA at 100% and 150%, both launched on and moved to each monitor. Then decide whether to keep the 144-DPI baseline or normalize the designer to 96 DPI together with all its stored metrics.
 
 Related exceptions: `HandleRuleControl` intentionally stays at `AutoScaleMode.None` (layer 440-2), and `EventGridConnectForm`'s settings Grouper uses `AutoScaleMode.None` because the dialog restores its logical layout manually.
 
