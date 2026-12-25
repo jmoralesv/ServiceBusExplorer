@@ -1,4 +1,4 @@
-# High DPI Work — Status Summary (2026-11-01)
+# High DPI Work — Status Summary (2026-12-25)
 
 Handover document for the fork's work on paolosalvatori/ServiceBusExplorer#440.
 Read this together with `.github/copilot-instructions.md` (project/fork overview, monitor test matrix).
@@ -17,10 +17,10 @@ Read this together with `.github/copilot-instructions.md` (project/fork overview
 
 | Layer | Content | Old-branch commits (high-dpi-commits) |
 |---|---|---|
-| 440-1-foundation | PMv2 manifest/config, DpiAwareForm, MainForm/ConnectForm/dialogs, HeaderPanel, Grouper arc, TreeView ItemHeight | 1–8, 37–38, d18235a (adapted) |
+| 440-1-foundation | PMv2 manifest/config, DpiAwareForm (startup DPI replay), MainForm/ConnectForm/dialogs, HeaderPanel, Grouper arc, TreeView ItemHeight, owner-drawn tab label font | 1–8, 37–38, d18235a (adapted) |
 | 440-2-handle-controls | Handle* controls + TimeSpanControl + list view headers | 9–18 |
 | 440-3-helpers | ListViewHelper, AuthorizationRulesDataGridViewHelper, TreeView check, TextForm | 19–24 |
-| 440-4-tab-control | TabControlHelper + tab header fixes (6bfe318 touches only OptionForm.Designer.cs) | 26–29 |
+| 440-4-tab-control | TabControlHelper + tab header fixes (6bfe318 touches only OptionForm.Designer.cs). The label font fix "Draw owner-drawn tab labels at the monitor's DPI" is already in PR1 because the Options dialog is part of PR1's gate (user decision, 2026-12-25) | 26–29 |
 | 440-5-grouper-splitter | Grouper CustomPaint + SplitterDistance + MessageForm | 30–33 |
 | 440-6-list-treeview | CheckBoxList spacing + remaining TreeView ItemHeight | 34–35 |
 | 440-7-test-topic | TestTopicControl TableLayoutPanels + chart + listview | 39–46 |
@@ -56,31 +56,45 @@ PR1 changes the base class of all 28 forms from `Form` to `DpiAwareForm`, which 
 
 | Forms | PR1 change | Visual status |
 |---|---|---|
-| `MainForm`, `ConnectForm`, `EventGridConnectForm` | Base class, designer switch, and layout rework | Verified at 100% and 150%, launched on and moved between monitors |
-| `ChangeStatusForm`, `ClipboardForm`, `DeleteForm`, `NewVersionAvailableForm`, `ParameterForm`, `SelectEntityForm` | Base class, designer switch, and PR1 layout code | Not verified in the current build; `ParameterForm` and `DeleteForm` were seen only at 150% in Round 6, before the `DpiAwareForm` base existed. These are PR1's own changes, so check them at 100% and 150% before opening PR1 |
-| The other 19: `AboutForm`, `ChangeQueueStatusForm`, `CollectionEditorForm`, `ContainerForm`, `CreateEventGridSubscriptionForm`, `CreateEventGridTopicForm`, `DateTimeForm`, `DateTimeRangeForm`, `EventDataForm`, `FilterForm`, `MessageForm`, `OptionForm`, `PublishEventForm`, `ReceiveEventForm`, `ReceiveModeForm`, `RegistrationForm`, `RegistrationsForm`, `TextForm`, `UploadCertificateForm` | Base class only, plus the designer switch for the 16 whose designers used `Font` (`FilterForm` also drops two unused `using` directives) | Not verified. Before opening PR1, spot-check a few at 100% or state in the PR description that they have not been checked; their detailed testing belongs to later layers |
+| `MainForm`, `ConnectForm`, `EventGridConnectForm` | Base class, designer switch, and layout rework | Verified at 100% and 150%, launched on and moved between monitors; probe-checked again on 2026-12-25 |
+| `ChangeStatusForm`, `ClipboardForm`, `DeleteForm`, `NewVersionAvailableForm`, `ParameterForm`, `SelectEntityForm` | Base class, designer switch, and PR1 layout code | Probe-checked on 2026-12-25 at 100% and 150%, launched on each monitor, moved, and returned, against GA 6.3.1 (see "Probe review (2026-12-25)"). The remaining differences are cosmetic. A short human check is still pending |
+| The other 19: `AboutForm`, `ChangeQueueStatusForm`, `CollectionEditorForm`, `ContainerForm`, `CreateEventGridSubscriptionForm`, `CreateEventGridTopicForm`, `DateTimeForm`, `DateTimeRangeForm`, `EventDataForm`, `FilterForm`, `MessageForm`, `OptionForm`, `PublishEventForm`, `ReceiveEventForm`, `ReceiveModeForm`, `RegistrationForm`, `RegistrationsForm`, `TextForm`, `UploadCertificateForm` | Base class only, plus the designer switch for the 16 whose designers used `Font` (`FilterForm` also drops two unused `using` directives) | Probe-checked on 2026-12-25: `AboutForm`, `ChangeQueueStatusForm`, `DateTimeRangeForm`, `FilterForm`, `OptionForm`, `ReceiveModeForm`, `TextForm`. Not checked: the other 12; state this in the PR description. Their detailed testing belongs to later layers |
 
 ## 440-1-foundation — current branch
 
-The branch is based on `fork-tooling` and contains product changes only; all fork documentation lives on `fork-tooling`. Its initial commit enables PerMonitorV2 with `AutoScaleMode.Dpi` and targets .NET Framework 4.8. Later commits restore native ToolStrip dropdown layout and finish with the Event Grid Connect dialog fixes. The branch history contains the preceding DPI and layout iterations; consolidate them when creating `pr/440-1-foundation`.
+The branch is based on `fork-tooling` and contains product changes only; all fork documentation lives on `fork-tooling`. Its initial commit enables PerMonitorV2 with `AutoScaleMode.Dpi` and targets .NET Framework 4.8. Later commits restore native ToolStrip dropdown layout, fix the Event Grid Connect dialog, move the DPI helpers to `DpiAwareHelper`, and end with the fixes from the 2026-12-25 probe review (see "Probe review (2026-12-25)"). The branch history contains the preceding DPI and layout iterations; consolidate them when creating `pr/440-1-foundation`.
 
 ## DpiAwareForm mechanism (`src/ServiceBusExplorer/Forms/DpiAwareForm.cs`)
 
-- `OnHandleCreated`: one-time guard → `windowDpi = GetDpiForWindow(Handle)`; if ≠ systemDpi → `Scale(windowDpi/systemDpi)` (startup correction); then always `OnDpiScaleChanged()` + `PerformLayout()` + `Invalidate(true)`.
-- `OnDpiChanged`: base + `OnDpiScaleChanged()` + `PerformLayout()` + `Invalidate(true)`.
-- `OnDpiScaleChanged()`: virtual hook for DPI-dependent metrics, runs at startup (post-correction) and on every monitor move. MainForm override: TreeView ItemHeight, mainMenuStrip/statusStrip ImageScalingSize, components loop for context menus, `dashboardControl.UpdateDpiMetrics()`.
+- `OnHandleCreated` (once per form): `windowDpi = DpiAwareHelper.GetCurrentDpi(this)` (`GetDpiForWindow`). WinForms starts every form at the system DPI, and Windows sends no `WM_DPICHANGED` when it creates a window on a monitor with another DPI. When `windowDpi != DeviceDpi`, `ReplayDpiChange(windowDpi)`:
+  - restores the layout's client size with frame sizes from `AdjustWindowRectExForDpi`, resizing through `SetWindowPos` because the `Size` setter would mark the form for the next autoscale pass;
+  - scales fonts set on child controls (`ScaleLocalFonts`); a control whose handle already exists gets only the remaining factor (root cause 9);
+  - sends a synthetic `WM_DPICHANGED`, so WinForms rescales the form, updates `DeviceDpi`, and calls `OnDpiChanged`. Later monitor moves take the regular path;
+  - holds back an activating `WM_ACTIVATE` while the replay runs and passes it to WinForms after `SetVisibleCore(true)` shows the form (root cause 14).
+
+  When the DPIs already match: `OnDpiScaleChanged()` + `PerformLayout()` + `SynchronizeDpiAutoScaleDimensions(DeviceDpi)` + `Invalidate(true)`.
+- `OnDpiChanged`: `SynchronizeDpiAutoScaleDimensions(e.DeviceDpiOld)` **before** `base.OnDpiChanged` (root cause 10), then base, then restore the scaled `MinimumSize` (base replaces it with the new window size when the DPI decreases), `OnDpiScaleChanged()`, `PerformLayout()`, synchronize with the new DPI, and `Invalidate(true)`.
+- `OnDpiScaleChanged()`: virtual hook for DPI-dependent metrics; runs once after handle creation and on every DPI change. MainForm's override sets the initial splitter distances once, applies DPI-adjusted fonts (TreeView, log, main tabs, new-version link, filter clear button, header panels), recomputes the TreeView item height, updates the Dashboard metrics, and lays out the main split container. ConnectForm and EventGridConnectForm restore their logical layouts there.
 - Child-handle timing: at the form's `OnHandleCreated`, child handles don't exist yet → child controls needing DPI metrics (DashboardControl) override their own `OnHandleCreated`.
-- Shared helpers live in `UIHelpers/DpiAwareHelper.cs` (internal static), moved there by "Move DPI helpers from DpiAwareForm to DpiAwareHelper": `SystemDpi`, `GetCurrentDpi(Control)` (window DPI from `GetDpiForWindow`, falling back to the system DPI before the handle exists), `ScaleToCurrentDpi`, `ScaleBetweenDpi`, `ScaleFontSizeForCurrentDpi`, and `ScaleBitmapToCurrentDpi`. The `GetDpiForWindow` P/Invoke is in `UIHelpers/NativeMethods.cs`. `DpiAwareForm` keeps the protected `ScaleTreeViewItemHeight(TreeView)` and `SynchronizeDpiAutoScaleDimensions(int)`.
+- Shared helpers live in `UIHelpers/DpiAwareHelper.cs` (internal static), moved there by "Move DPI helpers from DpiAwareForm to DpiAwareHelper": `SystemDpi`, `GetCurrentDpi(Control)` (window DPI from `GetDpiForWindow`, falling back to the system DPI before the handle exists), `ScaleToCurrentDpi`, `ScaleBetweenDpi`, `ScaleFontSizeForCurrentDpi`, and `ScaleBitmapToCurrentDpi`. The `GetDpiForWindow` P/Invoke is in `UIHelpers/NativeMethods.cs`; it requires Windows 10 1607 or later (see "Open: Windows 7 and 8.1 compatibility"). `DpiAwareForm` keeps the protected `ScaleTreeViewItemHeight(TreeView)` and `SynchronizeDpiAutoScaleDimensions(int)`.
 
 ## Root causes already found (do not rediscover)
 
-1. **Original net472 startup DPI leak**: In the original net472 tests, `Control.DeviceDpi`/`LogicalToDeviceUnits` reported **system DPI** (fixed at logon) at handle creation even when the window was created on a different-DPI monitor; the framework initial autoscale also used system DPI, and no `DpiChanged` fired. `GetDpiForWindow(Handle)` is the OS truth. Revalidate this behavior on net48 before removing or retaining the correction.
+1. **Original net472 startup DPI leak**: In the original net472 tests, `Control.DeviceDpi`/`LogicalToDeviceUnits` reported **system DPI** (fixed at logon) at handle creation even when the window was created on a different-DPI monitor; the framework initial autoscale also used system DPI, and no `DpiChanged` fired. `GetDpiForWindow(Handle)` is the OS truth. Revalidated on .NET Framework 4.8 on 2026-12-25: a dialog created on the 96-DPI monitor still reports `DeviceDpi=144` at `HandleCreated`, and Windows sends no `WM_DPICHANGED` (see root cause 8).
 2. **components.Components gotcha**: only controls constructed with the `IContainer` overload (e.g. `new ContextMenuStrip(this.components)`) are reachable via `components.Components`; `mainMenuStrip`/`statusStrip` are `new XxxStrip()` (MainForm.Designer.cs:57) and were missed by the ImageScalingSize loop → normalize them explicitly (`8920e77`).
 3. **TreeView ItemHeight**: WinForms form autoscale NEVER scales `ItemHeight` (custom property). GA 6.3.1 (chocolatey) has **no DPI declaration at all** → DPI-unaware → designer `ItemHeight=20` fixed forever (MainForm.Designer.cs:716, SelectEntityForm.Designer.cs:177). Font-only heights (old `d18235a`) cram the 16px node icons (Round 10 tiny-tree regression: 13px rows). Current formula in `ScaleTreeViewItemHeight`: `Max(ceil(Font.GetHeight(currentDpi)), ScaleToCurrentDpi(20))` → 20px@100%, 30px@150% — identical physical inches (30/144 = 20/96), which is what PMv2 is for. `Font.GetHeight(dpi)` is exact; `Font.Height` uses the DPI captured when the Font was created.
 4. **Font settings confounder**: the test machine's `UserSettings.config` had `logFontSize=12`/`treeViewFontSize=12` (written months before testing) → dev looked "bigger than GA". Keys removed; defaults are 8.25 (MainSettings.cs:100-101), applied via TwoFilesConfiguration.GetDecimalValue fallback when keys are absent.
 5. **comctl32 TreeView quirk under PMv2**: `TVM_GETITEMHEIGHT` readbacks are scaled/mangled (logs showed 13/9/6 for the same set value) — cosmetic in logs, don't trust the readback.
 6. **Not ours**: Dashboard grid's 9pt Segoe fonts + "Sync with treeview" toolbar overlap come from upstream #866 (Apr 2026), not from 440-1 changes.
 7. **Stale-system-DPI scenarios**: changing a monitor's scale without sign-out leaves systemDpi at the logon value; the startup correction (GetDpiForWindow probe) handles the launch case.
+8. **Startup DPI replay**: .NET Framework 4.8 starts every form at the system DPI, and Windows sends no `WM_DPICHANGED` for a window created on a monitor with another DPI. The earlier `Scale(windowDpi/systemDpi)` correction fixed the bounds but left `Form.DeviceDpi`, the form font, and fonts set on child controls at the system DPI, so later moves needed a corrective factor. `DpiAwareForm` now replays the missed `WM_DPICHANGED` (commit "Replay the missed DPI change for forms opened on another monitor"). WinForms sizes the window with the system-DPI frame, so the replay restores the client size first, through `SetWindowPos`; setting `Size` instead flagged the next autoscale pass and opened MainForm at two thirds of its size.
+9. **Parked handles**: reading a child's `Handle` before the form has one creates the child in WinForms' parking window at the system DPI. MainForm's constructor does this for `filterTreeViewTextBox` (`EM_SETCUEBANNER`). Reparenting it sends `WM_DPICHANGED_BEFOREPARENT`, which rescales its local font again, so the filter box showed 3.67pt instead of 5.5pt on a 100% monitor. The replay gives such a control only the factor `child.DeviceDpi / layoutDpi`.
+10. **AutoScaleDimensions invariant**: `CurrentAutoScaleDimensions` stays cached at the old DPI until `Form.OnDpiChanged` rescales the form. Setting `AutoScaleDimensions` to the new DPI before base runs an autoscale pass with the inverse factor on every explicitly sized control, and their padding and margins then stay at the old DPI. On the Dashboard toolbar, spacing kept the 150% values after a move to 100% and grew by half on the way back; this came from "Use a single DPI scaling owner for main windows". Always synchronize with the **old** DPI before base ("Keep autoscaling neutral until WinForms rescales the form", which also removed `HandlesDpiScaleManually`).
+11. **Disposed fonts**: `Control.Font` keeps its current font object when the new font is equal, so disposing every replaced DPI-adjusted font left controls holding disposed fonts, and ComboBox handle creation failed with `Parameter is not valid` when MainForm started on a monitor whose DPI differs from the system DPI. Cache one adjusted font per logical font and dispose only fonts no longer in use ("Keep Dashboard DPI fonts alive while controls use them"; the Event Grid Connect dialog had the same bug).
+12. **Anchor layout**: with `DpiAwareness` set, .NET Framework 4.8's improved anchor layout keeps the old anchor distances when a child's right or bottom edge falls outside the container's `DisplayRectangle`. Grouper children always extend into its 20px padding, so trees, text boxes, and date pickers in SelectEntityForm, DateTimeRangeForm, FilterForm, ReceiveModeForm, and TextForm got negative x positions and oversized widths at every scale, including 100%. App.config sets `AnchorLayout.DisableHighDpiImprovements=true` ("Disable the WinForms anchor layout high DPI improvements").
+13. **Owner-drawn tab labels**: GDI+ `DrawString` sizes fonts with the system DPI, so `TabControlHelper`'s fixed 8.25pt labels were drawn 1.5 times too large and clipped on a 100% monitor next to a 150% primary, and broke "Receiving" onto a hidden second line at 150%. The label font is converted with `ScaleFontSizeForCurrentDpi`, drawn with `NoWrap`/`NoClip`, and disposed after each paint ("Draw owner-drawn tab labels at the monitor's DPI"). The upstream `Handle*`/`Test*`/`Listener` designers set an 8.75pt font on their TabControls (6bfe318 applied the same idea to OptionForm), so the helper keeps its own 8.25pt label font instead of drawing with `e.Font`, which would change the labels at a single DPI.
+14. **Early activation during the replay**: `Form.OnDpiChanged` sets `MinimumSize` to the suggested size when the DPI decreases, and the `MinimumSize` setter calls `SetWindowPos` with `SWP_NOZORDER` only, which activates the still hidden form. WinForms then raised `Activated` and picked the initial focus before any child control existed, and showing the form did not activate it again. Every probed dialog opened on a 100% monitor next to a 150% primary had no focused control, including Rename, Connect, and Options; the `Activated` focus handlers of TextForm and FilterForm ran too early to have an effect. Only Event Grid Connect, which focuses Subscription ID in `OnShown`, kept its focus. Adding `SWP_NOACTIVATE` in `WM_WINDOWPOSCHANGING` does not prevent the activation (tested). The fix holds back the `WM_ACTIVATE` and passes it on after `SetVisibleCore(true)` ("Give forms opened on another monitor their initial focus").
+15. **Probe artifact, not an app bug**: AboutForm's 40 ms animation timer starves `Application.DoEvents` when a paint at 150% takes longer than 40 ms, so the probe's 45-second guard closes it.
 
 ## Test rounds 1–10 (evidence in D:\Jorge\OneDrive\Pictures\Screenshots\)
 
@@ -132,7 +146,7 @@ The `d35c01b` DPI reconciliation code was exercised; the Oct 10 logs contain `co
 - After the .NET Framework 4.8 retarget, rely on native ToolStrip/ToolStripItem DPI handling for menu-item fonts, sizes, images, and dropdown layout. MainForm no longer recalculates menu-item metrics or hooks dropdown-opening events; dynamic saved connections use the default autosized menu items.
 - Temporary filter-textbox diagnostics were used to validate direct startup on a monitor with a different DPI from the system DPI and have now been removed with the other instrumentation.
 - Use the standard WinForms FlatStyle for the Dashboard Refresh button and reapply its DPI-adjusted font after its native handle is created. Diagnostics now include the effective button font and DeviceDpi for comparison with the toolbar labels.
-- MainForm and ConnectForm now declare that they manage their child layout themselves. For those forms, keep `AutoScaleDimensions` at WinForms' current `DeviceDpi` so its automatic pass is a no-op; MainForm uses the OS-provided outer bounds, explicit logical child layout, and bounded split ratios, while Connect restores its captured 96-DPI layout. Other forms retain the framework scaling path. This prevents MainForm's child hierarchy from being autoscaled after its dock/anchor layout has already responded to the new window bounds.
+- MainForm and ConnectForm now declare that they manage their child layout themselves. For those forms, keep `AutoScaleDimensions` at WinForms' current `DeviceDpi` so its automatic pass is a no-op; MainForm uses the OS-provided outer bounds, explicit logical child layout, and bounded split ratios, while Connect restores its captured 96-DPI layout. Other forms retain the framework scaling path. This prevents MainForm's child hierarchy from being autoscaled after its dock/anchor layout has already responded to the new window bounds. *(Superseded on 2026-12-25: synchronizing with the new DPI before the base rescale caused the Dashboard spacing drift; see root cause 10.)*
 - Re-bound the anchored main split container to logical margins and the menu/status-strip area after startup and monitor changes before laying out descendants and restoring splitter ratios.
 - Set Connect's OK/Cancel and Save/Rename/Delete buttons to the standard 8.25pt dialog label font before storing their logical layout.
 
@@ -140,7 +154,7 @@ The `d35c01b` DPI reconciliation code was exercised; the Oct 10 logs contain `co
 
 The user reports that the integrated .NET Framework 4.8 app generally looks good and its menu items resize when moving between 150% and 100% in both directions. A direct 100% startup with system DPI 150% made the filter textbox look too small. The 19:48:18 diagnostics showed `windowDpi=96`, `systemDpi=144`, and the filter's `SetFontSize` call applying the 5.5pt system-DPI ratio after startup correction; that extra call was removed. The user confirmed the latest post-fix test works.
 
-The screenshot showed `Exception: Parameter is not valid.` around 18:09:02 while the Connect form was opening. The corresponding DPI log recorded ConnectForm startup but not the exception or a stack trace. The user reports the latest test after removing the app-level ToolStrip DPI/font/image scaling workarounds works with native .NET Framework 4.8 handling.
+The screenshot showed `Exception: Parameter is not valid.` around 18:09:02 while the Connect form was opening. The corresponding DPI log recorded ConnectForm startup but not the exception or a stack trace. (The 2026-12-25 probe reproduced the same message when MainForm started on the 100% laptop; see root cause 11.) The user reports the latest test after removing the app-level ToolStrip DPI/font/image scaling workarounds works with native .NET Framework 4.8 handling.
 
 Temporary DPI logging and awareness-check P/Invokes have been removed from the application. The functional `GetDpiForWindow` P/Invoke remains because the DPI rescaling code uses it to determine the window's actual monitor DPI. Existing diagnostic log files are retained outside the repository under `%LOCALAPPDATA%\ServiceBusExplorer\DpiDiagnostics`.
 
@@ -150,7 +164,7 @@ Side-by-side comparison with GA 6.3.1 found a shorter API version dropdown, tall
 
 - A docked ComboBox in an AutoSize `TableLayoutPanel` row shrinks to its preferred width (116 instead of 193 logical pixels). The combo and retry textbox are now anchored, and the combo has a 193px minimum width.
 - The tenant group box had a fixed height, and padded AutoSize buttons grew across monitor moves. The tenant group box and its table now autosize, and the buttons have fixed logical sizes (72×24).
-- The dialog now follows the ConnectForm pattern: `HandlesDpiScaleManually => true`, and `OnDpiScaleChanged` restores the 96-DPI logical client size (414×442), paddings, editor widths, button sizes, and an 8.25pt DPI-adjusted font on every DPI callback.
+- The dialog now follows the ConnectForm pattern: `OnDpiScaleChanged` restores the 96-DPI logical client size (414×442), paddings, editor widths, button sizes, and an 8.25pt DPI-adjusted font on every DPI callback. (It also declared `HandlesDpiScaleManually => true`; that switch was removed on 2026-12-25, see root cause 10.)
 - `Exception: Parameter is not valid.` was logged on open because repeated DPI callbacks at the same DPI created an equal Font; `Control.Font` kept the earlier equal object, which was then disposed, and `Font.ToLogFont` failed during child handle creation. The dialog now reuses the font when the size is unchanged and disposes only replaced fonts.
 - Subscription ID receives focus on open, as in GA. The tenant lookup now reads from `cloudSettingsTable`.
 - Regression tests: `EventGridConnectFormTests` (tenant selection, repeated DPI layout font usability, initial focus and default API version).
@@ -159,13 +173,67 @@ The user visually confirmed the dialog matches GA at 100% and 150%, launched on 
 
 **Automated UI validation is available**: a temporary probe executable (compiled with `csc.exe` and the app manifest, beside a copy of the app `.exe.config` so PerMonitorV2 applies) can load the app assembly, open `MainForm`, invoke menu items, move windows between monitors, dump control bounds/focus/log text, and capture screenshots. Keep probes in the session folder, not in the repository.
 
+## Probe review (2026-12-25)
+
+An automated probe loads the Release build in a PerMonitorV2 process, opens MainForm (Dashboard and Explorer tabs) and 17 dialogs, and records the bounds, fonts, and focused control of every control. Each form is opened on the 100% laptop (system DPI 144 from the 150% primary) and on the 150% primary, moved to the other monitor, and moved back. GA 6.3.1 is recorded at 100% for comparison. Forms covered: AboutForm, ChangeQueueStatusForm, ChangeStatusForm, ClipboardForm, ConnectForm, DateTimeRangeForm, DeleteForm (entity and message variants), EventGridConnectForm, FilterForm, MainForm, NewVersionAvailableForm, OptionForm, ParameterForm (rename and IoT Hub variants), ReceiveModeForm, SelectEntityForm, and TextForm.
+
+The probe sources live outside the repository, in `C:\Users\Jorge\.copilot\session-state\16db0624-7e5b-44b5-a06e-a3910d85354d\files\dpi-probe\` (`Probe.cs`, `analyze.py`, and `FocusProbe.cs` for message-level focus traces). Compile each probe with `csc.exe` and `/win32manifest:` pointing to the app manifest, and copy the app's `.exe.config` beside it so PerMonitorV2 applies. Then run `ProbeTrace.exe run devA <bin\Release> fhd 1 <out>` and `ProbeTrace.exe run devB <bin\Release> 4k 1 <out>` (about 165 s each; an optional last argument filters dialogs by a tag regex), `ProbeDev.exe compose <out>`, and `python analyze.py <out>`, which writes `<out>\report.txt`. Nothing else may take the foreground during a run.
+
+Differing controls per scenario, before the review and now:
+
+| Scenario | Before | Now |
+|---|---|---|
+| A. Opened at 100% vs GA at 100% | 188 | 54 (8 forms identical to GA) |
+| B. Opened at 150% vs opened at 100% | 247 | 152 |
+| C. Moved 150%→100% vs opened at 100% | 206 | 9 |
+| D. Moved 100%→150% vs opened at 150% | 185 | 4 |
+| E. Round trip 100%→150%→100% vs opened at 100% | 194 | 5 |
+| F. Round trip 150%→100%→150% vs opened at 150% | 5 | 0 |
+
+- UI exceptions: one before (`Parameter is not valid` when MainForm started on the 100% laptop, root cause 11), none now.
+- Initial focus: before the fix for root cause 14, dialogs opened on the 100% laptop had no focused control. Now all 17 dialogs and both MainForm tabs focus the same control as when opened at 150%. ChangeQueueStatusForm missed it once in six runs; that miss did not recur in five reruns and is attributed to another window holding the foreground.
+- Section B compares two launch DPIs, so text measurement differs (for example, the default dialog font is Microsoft Sans Serif 8pt at 144 DPI and 8.25pt at 96 DPI), which shifts AutoSize controls by a few logical pixels. These differences were not reviewed control by control.
+
+Fixes from this review, by commit title: "Keep Dashboard DPI fonts alive while controls use them", "Disable the WinForms anchor layout high DPI improvements", "Replay the missed DPI change for forms opened on another monitor", "Keep autoscaling neutral until WinForms rescales the form", "Draw owner-drawn tab labels at the monitor's DPI", and "Give forms opened on another monitor their initial focus" (root causes 8–14).
+
+Remaining differences from GA, all cosmetic and not fixed:
+
+- MainForm at 100%: the status strip is 22px tall instead of 17px, so the main area is 4–5px shorter. The strip also stays 22px at 150%.
+- Text-less AutoSize checkboxes (ConnectForm's `useAmqpWebSocketsCheckBox` and four in OptionForm) measure 22×21 instead of 15×14 on some paths. The glyph is drawn at the correct size, about 3px lower (.NET Framework 4.8 themed glyph measurement).
+- ParameterForm controls sit 5px further left, and its labels are 267px wide instead of 400px (hardcoded constants), without visible clipping. ChangeStatusForm is 13px wider. DeleteForm's label is 4px further left, and its message variant is 3px narrower. NewVersionAvailableForm's labels sit 10–12px higher (TableLayoutPanel rework). EventGridConnectForm differs by design (the approved rework).
+- Window sizes after moves are 1–2px off, from rounding in the rectangle Windows suggests.
+- OptionForm has 6 tabs instead of GA's 7 because upstream removed the Authentication tab (not DPI-related).
+- AboutForm's animation repaints 2.25 times as many pixels at 150% (see root cause 15).
+- Focus differences from GA unrelated to DPI: MainForm's Dashboard focuses the "New version" link that only development builds show, and GA's NewVersionAvailableForm has no focused control while the reworked dialog focuses its link.
+
+Not covered: the `Handle*`/`Test*` controls shown after selecting an entity (layer 440-2), the 12 forms marked "Not checked" above, and the ThinkPad P16 at 250%.
+
+## Open: Windows 7 and 8.1 compatibility (decide when creating PR1)
+
+PR1 calls two user32 functions that exist only on Windows 10 1607 and later:
+
+- `GetDpiForWindow`, through `DpiAwareHelper.GetCurrentDpi`. `DpiAwareForm.OnHandleCreated` calls it for every form, and the DPI helpers call it while painting and laying out (HeaderPanel, Grouper, TabControlHelper, Dashboard).
+- `AdjustWindowRectExForDpi`, in `DpiAwareForm.GetFrameSize` during the startup replay.
+
+.NET Framework 4.8 supports Windows 7 SP1 and Windows 8.1, and `app.manifest` declares both. Expected impact, from reading the code (not yet run on those systems): the first form's `OnHandleCreated` throws `EntryPointNotFoundException`, so the main window cannot open on Windows 7, Windows 8.1, or Windows 10 before 1607.
+
+How .NET Framework 4.8 applies `DpiAwareness=PerMonitorV2` on older systems (decompiled `DpiHelper.SetWinformsApplicationDpiAwareness` and `InitializeDpiHelperQuirks`):
+
+- Windows 10 1703 and later: PerMonitorV2 through `SetProcessDpiAwarenessContext`.
+- Windows 8.1 to Windows 10 1607: per-monitor (V1) through `SetProcessDpiAwareness`.
+- Windows 7: system aware through `SetProcessDPIAware`.
+- WinForms handles DPI changes (`DpiChanged`) only on Windows 10 1703 and later.
+
+Options: (a) fall back when the functions are missing, for example by returning `DeviceDpi` or the system DPI from `GetCurrentDpi` and skipping the replay, since WinForms does not handle DPI changes there anyway; (b) ask the maintainers on paolosalvatori/ServiceBusExplorer#440 whether Windows 7 and 8.1 must stay supported; (c) document Windows 10 1607 as the minimum. Test resources: the user has a Windows 7 machine, but no Windows 8.1 machine.
+
 ## What remains before PR1 (upstream)
 
-1. **Foundation visual gate**: done for the main window (menus, TreeView filter box, Dashboard) and the Connect and Event Grid Connect dialogs. The ThinkPad P16 4K@250% remains untested (the layer minimum is FullHD@100% plus one 4K monitor).
-2. **Final diff review**: in progress. The user reviews the product diff in the GitHub compare view (`fork-tooling...440-1-foundation`) or Visual Studio. Findings so far: the 144-DPI designers (watchlist above) and moving the static DPI helpers out of `DpiAwareForm` (done in "Move DPI helpers from DpiAwareForm to DpiAwareHelper").
-3. **Visual check after the helper move** (planned for the weekend): the move changes no logic, and the build and tests pass. At 100% and 150%, check the screens that call the helpers: the main window (Dashboard toolbar and grid, Grouper headers, HeaderPanel), Connect, Event Grid Connect (including the initial Subscription ID focus), `ParameterForm`, `DeleteForm`, `ChangeStatusForm`, and `ClipboardForm`. In the same session, check `NewVersionAvailableForm` and `SelectEntityForm`, and spot-check a few of the 19 base-class-only forms (see "Forms moved to DpiAwareForm in PR1").
-4. **Create `pr/440-1-foundation`**: start from a fresh `upstream/main`, then cherry-pick and consolidate the product commits from `440-1-foundation` into a few reviewable commits. Do not include `fork-tooling` files (this file, `high-dpi-plan.md`, `copilot-instructions.md`, `csharp.instructions.md`). On 2026-12-17, `upstream/main` had 266 commits since this branch's base (2026-07-17) and changed 39 of the 87 files PR1 touched, so expect conflicts and repeat a short visual check at 100% and on one 4K monitor after porting.
-5. **Open the upstream PR** to `paolosalvatori/ServiceBusExplorer` referencing issue #440, only after the user approves. In the description, state which forms were verified and which were not (see "Forms moved to DpiAwareForm in PR1"). Ask maintainers about the merge strategy on #440 at that point, not before.
+1. **Foundation visual gate**: done for the main window (menus, TreeView filter box, Dashboard) and the Connect and Event Grid Connect dialogs. The 2026-12-25 probe review covered 17 forms on both monitors (see "Probe review (2026-12-25)"). The ThinkPad P16 4K@250% remains untested (the layer minimum is FullHD@100% plus one 4K monitor).
+2. **Final diff review**: in progress. The user reviews the product diff in the GitHub compare view (`fork-tooling...440-1-foundation`) or Visual Studio. Findings so far: the 144-DPI designers (watchlist above) and moving the static DPI helpers out of `DpiAwareForm` (done in "Move DPI helpers from DpiAwareForm to DpiAwareHelper"). The `TabControlHelper` label fix stays in PR1 (user decision, 2026-12-25).
+3. **Short human check** (about five minutes; the probe review replaced most of the planned weekend check): start the app on the 100% laptop with the 150% 4K as primary. Open Options (tab headers), Rename (the cursor should be in the name box), and Connect. Then move the main window 150%→100%→150% twice and check the Dashboard toolbar spacing.
+4. **Windows 7/8.1 decision**: see "Open: Windows 7 and 8.1 compatibility". Decide while creating `pr/440-1-foundation`.
+5. **Create `pr/440-1-foundation`**: start from a fresh `upstream/main`, then cherry-pick and consolidate the product commits from `440-1-foundation` into a few reviewable commits. Do not include `fork-tooling` files (this file, `high-dpi-plan.md`, `copilot-instructions.md`, `csharp.instructions.md`). On 2026-12-17, `upstream/main` had 266 commits since this branch's base (2026-07-17) and changed 39 of the 87 files PR1 touched, so expect conflicts and repeat a short visual check at 100% and on one 4K monitor after porting.
+6. **Open the upstream PR** to `paolosalvatori/ServiceBusExplorer` referencing issue #440, only after the user approves. In the description, state which forms were verified and which were not (see "Forms moved to DpiAwareForm in PR1"). Ask maintainers about the merge strategy on #440 at that point, not before.
 
 ## Build / test / conventions
 
