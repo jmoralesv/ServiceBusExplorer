@@ -59,6 +59,8 @@ namespace ServiceBusExplorer.UIHelpers
             uint uFlags);
 
         internal const int EM_SETCUEBANNER = 0x1501;
+        internal const int WM_ACTIVATE = 0x0006;
+        internal const int WA_ACTIVE = 1;
         internal const int WM_DPICHANGED = 0x02E0;
         internal const uint SWP_NOMOVE = 0x0002;
         internal const uint SWP_NOZORDER = 0x0004;

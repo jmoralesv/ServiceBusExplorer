@@ -17,6 +17,37 @@ namespace ServiceBusExplorer.Forms
     {
         private const int TreeViewLogicalItemHeight = 20;
         private bool startupDpiApplied;
+        private bool replayingDpiChange;
+        private bool activationDeferred;
+
+        // During the replay, every MinimumSize change (by Form.OnDpiChanged when the DPI decreases, and by
+        // OnDpiChanged below) calls SetWindowPos without SWP_NOACTIVATE, which activates the hidden form.
+        // WinForms would raise Activated and pick the initial focus before the child controls exist, and
+        // Windows does not activate the form again when it is shown. The activation is therefore passed to
+        // WinForms once the form is visible.
+        protected override void WndProc(ref Message m)
+        {
+            if (replayingDpiChange && m.Msg == NativeMethods.WM_ACTIVATE && (m.WParam.ToInt64() & 0xFFFF) != 0)
+            {
+                activationDeferred = true;
+                return;
+            }
+
+            base.WndProc(ref m);
+        }
+
+        protected override void SetVisibleCore(bool value)
+        {
+            base.SetVisibleCore(value);
+            if (value && activationDeferred)
+            {
+                activationDeferred = false;
+                if (ActiveForm == this)
+                {
+                    NativeMethods.SendMessage(Handle, NativeMethods.WM_ACTIVATE, NativeMethods.WA_ACTIVE, 0);
+                }
+            }
+        }
 
         protected override void OnHandleCreated(EventArgs e)
         {
@@ -90,24 +121,32 @@ namespace ServiceBusExplorer.Forms
         {
             var layoutDpi = DeviceDpi;
             var suggestedBounds = Bounds;
-            if (WindowState == FormWindowState.Normal)
+            replayingDpiChange = true;
+            try
             {
-                // WinForms sized the window with the frame of the layout DPI, which made the client area
-                // larger than the layout. Restore the layout's client size before scaling it. The Size
-                // property would mark the size for the next autoscale pass, so resize the window directly.
-                var layoutClientSize = Size - GetFrameSize(layoutDpi);
-                var windowFrameSize = GetFrameSize(windowDpi);
-                var windowSize = layoutClientSize + windowFrameSize;
-                NativeMethods.SetWindowPos(Handle, IntPtr.Zero, 0, 0, windowSize.Width, windowSize.Height,
-                    NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
-                var clientSize = ScaleSize(layoutClientSize, (float)windowDpi / layoutDpi);
-                suggestedBounds = new Rectangle(Location, clientSize + windowFrameSize);
-            }
+                if (WindowState == FormWindowState.Normal)
+                {
+                    // WinForms sized the window with the frame of the layout DPI, which made the client area
+                    // larger than the layout. Restore the layout's client size before scaling it. The Size
+                    // property would mark the size for the next autoscale pass, so resize the window directly.
+                    var layoutClientSize = Size - GetFrameSize(layoutDpi);
+                    var windowFrameSize = GetFrameSize(windowDpi);
+                    var windowSize = layoutClientSize + windowFrameSize;
+                    NativeMethods.SetWindowPos(Handle, IntPtr.Zero, 0, 0, windowSize.Width, windowSize.Height,
+                        NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+                    var clientSize = ScaleSize(layoutClientSize, (float)windowDpi / layoutDpi);
+                    suggestedBounds = new Rectangle(Location, clientSize + windowFrameSize);
+                }
 
-            ScaleLocalFonts(this, windowDpi, layoutDpi);
-            var suggestedRect = new NativeMethods.RECT(suggestedBounds);
-            NativeMethods.SendMessage(Handle, NativeMethods.WM_DPICHANGED,
-                (IntPtr)((windowDpi << 16) | windowDpi), ref suggestedRect);
+                ScaleLocalFonts(this, windowDpi, layoutDpi);
+                var suggestedRect = new NativeMethods.RECT(suggestedBounds);
+                NativeMethods.SendMessage(Handle, NativeMethods.WM_DPICHANGED,
+                    (IntPtr)((windowDpi << 16) | windowDpi), ref suggestedRect);
+            }
+            finally
+            {
+                replayingDpiChange = false;
+            }
         }
 
         private Size GetFrameSize(int dpi)
