@@ -48,7 +48,7 @@ namespace ServiceBusExplorer.Controls
         private Font toolbarFont;
         private Font hintFont;
         private Font warningFont;
-        private readonly List<Font> dpiAdjustedFonts = new List<Font>();
+        private readonly Dictionary<Font, Font> dpiAdjustedFonts = new Dictionary<Font, Font>();
 
         public DashboardControl()
         {
@@ -84,8 +84,7 @@ namespace ServiceBusExplorer.Controls
             warningPanel.Height = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalWarningPanelHeight);
             hintLabel.Height = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalHintHeight);
 
-            var previousDpiFonts = dpiAdjustedFonts.ToArray();
-            dpiAdjustedFonts.Clear();
+            var previousDpiFonts = dpiAdjustedFonts.Values.ToList();
             var currentToolbarFont = GetDpiAdjustedFont(toolbarFont);
             var currentHeaderFont = GetDpiAdjustedFont(headerFont);
             var currentCellFont = GetDpiAdjustedFont(cellFont);
@@ -152,7 +151,10 @@ namespace ServiceBusExplorer.Controls
             toolbarPanel.PerformLayout();
             foreach (var font in previousDpiFonts)
             {
-                font.Dispose();
+                if (!dpiAdjustedFonts.Values.Any(currentFont => ReferenceEquals(currentFont, font)))
+                {
+                    font.Dispose();
+                }
             }
 
         }
@@ -174,12 +176,19 @@ namespace ServiceBusExplorer.Controls
             var size = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, logicalFont.SizeInPoints);
             if (Math.Abs(size - logicalFont.SizeInPoints) < 0.01F)
             {
+                dpiAdjustedFonts.Remove(logicalFont);
                 return logicalFont;
             }
 
-            var scaledFont = new Font(logicalFont.FontFamily, size, logicalFont.Style, GraphicsUnit.Point);
-            dpiAdjustedFonts.Add(scaledFont);
-            return scaledFont;
+            if (dpiAdjustedFonts.TryGetValue(logicalFont, out var adjustedFont) &&
+                Math.Abs(adjustedFont.SizeInPoints - size) < 0.01F)
+            {
+                return adjustedFont;
+            }
+
+            adjustedFont = new Font(logicalFont.FontFamily, size, logicalFont.Style, GraphicsUnit.Point);
+            dpiAdjustedFonts[logicalFont] = adjustedFont;
+            return adjustedFont;
         }
 
         private void InitializeControls()
@@ -720,10 +729,11 @@ namespace ServiceBusExplorer.Controls
                 hintFont?.Dispose();
                 warningFont?.Dispose();
                 toolbarFont?.Dispose();
-                foreach (var font in dpiAdjustedFonts)
+                foreach (var font in dpiAdjustedFonts.Values)
                 {
                     font.Dispose();
                 }
+                dpiAdjustedFonts.Clear();
             }
             base.Dispose(disposing);
         }
