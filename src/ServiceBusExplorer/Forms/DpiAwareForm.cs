@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 using ServiceBusExplorer.UIHelpers;
@@ -6,82 +7,57 @@ using ServiceBusExplorer.UIHelpers;
 namespace ServiceBusExplorer.Forms
 {
     /// <summary>
-    /// Base form for PerMonitorV2 on .NET Framework 4.8. GetDpiForWindow returns the DPI of the
-    /// monitor the window is on, including during initial handle creation.
+    /// Base form for PerMonitorV2 on .NET Framework 4.8. WinForms initializes Form.DeviceDpi with the
+    /// system DPI, and Windows sends no WM_DPICHANGED when it creates the window on a monitor with
+    /// another DPI, so the form replays that message once its handle exists. Later monitor moves then
+    /// take the regular WinForms DPI-change path.
     /// Also re-runs layout after a DPI change so anchored controls fit the rescaled bounds.
     /// </summary>
     public class DpiAwareForm : Form
     {
         private const int TreeViewLogicalItemHeight = 20;
-        private bool startupDpiCorrected;
-        private int lastObservedWindowDpi;
+        private bool startupDpiApplied;
 
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            if (startupDpiCorrected)
+            if (startupDpiApplied)
             {
                 return;
             }
 
-            startupDpiCorrected = true;
+            startupDpiApplied = true;
             var windowDpi = DpiAwareHelper.GetCurrentDpi(this);
-            lastObservedWindowDpi = windowDpi;
-            if (windowDpi != DpiAwareHelper.SystemDpi)
+            if (windowDpi != DeviceDpi)
             {
-                var factor = (float)windowDpi / DpiAwareHelper.SystemDpi;
-                Scale(new SizeF(factor, factor));
+                ReplayDpiChange(windowDpi);
+                return;
             }
 
             OnDpiScaleChanged();
             PerformLayout();
-            SynchronizeDpiAutoScaleDimensions(HandlesDpiScaleManually ? DeviceDpi : windowDpi);
+            SynchronizeDpiAutoScaleDimensions(DeviceDpi);
             Invalidate(true);
         }
 
         protected override void OnDpiChanged(DpiChangedEventArgs e)
         {
-            var handlesDpiScaleManually = HandlesDpiScaleManually;
-            var previousWindowDpi = lastObservedWindowDpi > 0 ? lastObservedWindowDpi : e.DeviceDpiOld;
-            var windowDpi = DpiAwareHelper.GetCurrentDpi(this);
-            var frameworkScaleFactor = e.DeviceDpiOld > 0
-                ? (float)e.DeviceDpiNew / e.DeviceDpiOld
-                : 1.0F;
-            var actualScaleFactor = previousWindowDpi > 0
-                ? (float)windowDpi / previousWindowDpi
-                : frameworkScaleFactor;
-            var correctiveScaleFactor = frameworkScaleFactor > 0
-                ? actualScaleFactor / frameworkScaleFactor
-                : actualScaleFactor;
-            var autoscaleBaselineDpi = handlesDpiScaleManually ? DeviceDpi : previousWindowDpi;
-
-            SynchronizeDpiAutoScaleDimensions(autoscaleBaselineDpi);
-            base.OnDpiChanged(e);
-            if (!handlesDpiScaleManually && Math.Abs(correctiveScaleFactor - 1.0F) > 0.001F)
+            if (e.DeviceDpiNew == e.DeviceDpiOld)
             {
-                ScaleChildControls(this, correctiveScaleFactor);
-            }
-
-            OnDpiScaleChanged();
-            PerformLayout();
-            SynchronizeDpiAutoScaleDimensions(handlesDpiScaleManually ? DeviceDpi : DpiAwareHelper.GetCurrentDpi(this));
-            Invalidate(true);
-            lastObservedWindowDpi = DpiAwareHelper.GetCurrentDpi(this);
-        }
-
-        protected override void OnLocationChanged(EventArgs e)
-        {
-            base.OnLocationChanged(e);
-            if (!startupDpiCorrected)
-            {
+                base.OnDpiChanged(e);
                 return;
             }
 
-            var windowDpi = DpiAwareHelper.GetCurrentDpi(this);
-            if (windowDpi != lastObservedWindowDpi)
-            {
-                lastObservedWindowDpi = windowDpi;
-            }
+            var minimumSize = MinimumSize;
+            SynchronizeDpiAutoScaleDimensions(HandlesDpiScaleManually ? e.DeviceDpiNew : e.DeviceDpiOld);
+            base.OnDpiChanged(e);
+
+            // Form.OnDpiChanged pins MinimumSize to the new window size when the DPI decreases.
+            MinimumSize = ScaleSize(minimumSize, (float)e.DeviceDpiNew / e.DeviceDpiOld);
+            OnDpiScaleChanged();
+            PerformLayout();
+            SynchronizeDpiAutoScaleDimensions(DeviceDpi);
+            Invalidate(true);
         }
 
         /// <summary>
@@ -93,8 +69,6 @@ namespace ServiceBusExplorer.Forms
         }
 
         protected virtual bool HandlesDpiScaleManually => false;
-
-        protected int LastObservedWindowDpi => lastObservedWindowDpi;
 
         protected void SynchronizeDpiAutoScaleDimensions(int dpi)
         {
@@ -111,6 +85,67 @@ namespace ServiceBusExplorer.Forms
                 DpiAwareHelper.ScaleToCurrentDpi(this, TreeViewLogicalItemHeight));
         }
 
+        private void ReplayDpiChange(int windowDpi)
+        {
+            var layoutDpi = DeviceDpi;
+            var suggestedBounds = Bounds;
+            if (WindowState == FormWindowState.Normal)
+            {
+                // WinForms sized the window with the frame of the layout DPI, which made the client area
+                // larger than the layout. Restore the layout's client size before scaling it. The Size
+                // property would mark the size for the next autoscale pass, so resize the window directly.
+                var layoutClientSize = Size - GetFrameSize(layoutDpi);
+                var windowFrameSize = GetFrameSize(windowDpi);
+                var windowSize = layoutClientSize + windowFrameSize;
+                NativeMethods.SetWindowPos(Handle, IntPtr.Zero, 0, 0, windowSize.Width, windowSize.Height,
+                    NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+                var clientSize = ScaleSize(layoutClientSize, (float)windowDpi / layoutDpi);
+                suggestedBounds = new Rectangle(Location, clientSize + windowFrameSize);
+            }
+
+            ScaleLocalFonts(this, windowDpi, layoutDpi);
+            var suggestedRect = new NativeMethods.RECT(suggestedBounds);
+            NativeMethods.SendMessage(Handle, NativeMethods.WM_DPICHANGED,
+                (IntPtr)((windowDpi << 16) | windowDpi), ref suggestedRect);
+        }
+
+        private Size GetFrameSize(int dpi)
+        {
+            var createParams = CreateParams;
+            var frame = new NativeMethods.RECT();
+            NativeMethods.AdjustWindowRectExForDpi(ref frame, createParams.Style, Menu?.MenuItems.Count > 0,
+                createParams.ExStyle, (uint)dpi);
+            return new Size(frame.Right - frame.Left, frame.Bottom - frame.Top);
+        }
+
+        // On a real move, WM_DPICHANGED_BEFOREPARENT rescales fonts set on child controls. Controls created
+        // after the replay start at the window DPI, so the replay scales their fonts. A control whose handle
+        // already exists waits in the parking window: WinForms reparents it into this form later and that
+        // message scales its font from its DeviceDpi, so the replay only scales the remaining part.
+        private static void ScaleLocalFonts(Control parent, int windowDpi, int layoutDpi)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                var fontDpi = child.IsHandleCreated ? child.DeviceDpi : windowDpi;
+                if (fontDpi != layoutDpi &&
+                    TypeDescriptor.GetProperties(child)["Font"]?.ShouldSerializeValue(child) == true)
+                {
+                    var font = child.Font;
+                    child.Font = new Font(font.FontFamily, font.Size * fontDpi / layoutDpi, font.Style, font.Unit,
+                        font.GdiCharSet, font.GdiVerticalFont);
+                }
+
+                ScaleLocalFonts(child, windowDpi, layoutDpi);
+            }
+        }
+
+        private static Size ScaleSize(Size size, float factor)
+        {
+            return size.IsEmpty
+                ? size
+                : new Size((int)Math.Round(size.Width * factor), (int)Math.Round(size.Height * factor));
+        }
+
         private static void SynchronizeDpiAutoScaleDimensions(Control control, int dpi)
         {
             if (control is ContainerControl containerControl &&
@@ -122,14 +157,6 @@ namespace ServiceBusExplorer.Forms
             foreach (Control child in control.Controls)
             {
                 SynchronizeDpiAutoScaleDimensions(child, dpi);
-            }
-        }
-
-        private static void ScaleChildControls(Control control, float factor)
-        {
-            foreach (Control child in control.Controls)
-            {
-                child.Scale(new SizeF(factor, factor));
             }
         }
     }

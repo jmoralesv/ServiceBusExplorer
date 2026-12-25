@@ -45,8 +45,42 @@ namespace ServiceBusExplorer.UIHelpers
         [DllImport("user32.dll")]
         internal static extern uint GetDpiForWindow(IntPtr hwnd);
 
+        [DllImport("user32.dll")]
+        internal static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, ref RECT lParam);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool AdjustWindowRectExForDpi(ref RECT lpRect, int dwStyle,
+            [MarshalAs(UnmanagedType.Bool)] bool bMenu, int dwExStyle, uint dpi);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy,
+            uint uFlags);
+
         internal const int EM_SETCUEBANNER = 0x1501;
+        internal const int WM_DPICHANGED = 0x02E0;
+        internal const uint SWP_NOMOVE = 0x0002;
+        internal const uint SWP_NOZORDER = 0x0004;
+        internal const uint SWP_NOACTIVATE = 0x0010;
 
         #endregion
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct RECT
+        {
+            internal int Left;
+            internal int Top;
+            internal int Right;
+            internal int Bottom;
+
+            internal RECT(Rectangle rectangle)
+            {
+                Left = rectangle.Left;
+                Top = rectangle.Top;
+                Right = rectangle.Right;
+                Bottom = rectangle.Bottom;
+            }
+        }
     }
 }
