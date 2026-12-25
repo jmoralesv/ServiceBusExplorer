@@ -56,8 +56,6 @@ namespace ServiceBusExplorer.Forms
 {
     public partial class MainForm : DpiAwareForm
     {
-        protected override bool HandlesDpiScaleManually => true;
-
         #region Private Constants
         //***************************
         // Formats

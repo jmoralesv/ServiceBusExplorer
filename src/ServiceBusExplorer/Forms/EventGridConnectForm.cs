@@ -12,8 +12,6 @@ namespace ServiceBusExplorer.Forms
     {
         private Font dpiAdjustedFont;
 
-        protected override bool HandlesDpiScaleManually => true;
-
         #region Public Fields
         public string ResourceGroup;
         public string NamespaceName;

@@ -49,7 +49,10 @@ namespace ServiceBusExplorer.Forms
             }
 
             var minimumSize = MinimumSize;
-            SynchronizeDpiAutoScaleDimensions(HandlesDpiScaleManually ? e.DeviceDpiNew : e.DeviceDpiOld);
+            // CurrentAutoScaleDimensions keeps the old DPI until base rescales the form. Any other baseline
+            // would autoscale explicitly sized controls before base scales them back, pinning their padding
+            // and margins to the old DPI.
+            SynchronizeDpiAutoScaleDimensions(e.DeviceDpiOld);
             base.OnDpiChanged(e);
 
             // Form.OnDpiChanged pins MinimumSize to the new window size when the DPI decreases.
@@ -67,8 +70,6 @@ namespace ServiceBusExplorer.Forms
         protected virtual void OnDpiScaleChanged()
         {
         }
-
-        protected virtual bool HandlesDpiScaleManually => false;
 
         protected void SynchronizeDpiAutoScaleDimensions(int dpi)
         {
