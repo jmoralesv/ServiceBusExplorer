@@ -125,7 +125,7 @@ I analyzed all 52 commits in `high-dpi-commits` (chronological) and grouped them
 
 ## Current Status (2026-12-25)
 
-Layer 440-1 has passed its visual gate for the main window and the Connect and Event Grid Connect dialogs, and a probe review on 2026-12-25 covered 17 forms on both monitors. See `high-dpi-status.md` ("What remains before PR1") for the current next steps: the user's diff review, a short human check after the probe fixes, the Windows 7/8.1 compatibility decision, creating `pr/440-1-foundation` from `upstream/main` with consolidated product commits, then opening the upstream PR. The sections below are historical.
+Layer 440-1 has passed its visual gate for the main window and the Connect and Event Grid Connect dialogs, and a probe review on 2026-12-25 covered MainForm and 15 dialogs on both monitors. See `high-dpi-status.md` ("What remains before PR1") for the current next steps: the user's diff review, a short human check after the probe fixes, the Windows 7/8.1 compatibility decision, creating `pr/440-1-foundation` from `upstream/main` with consolidated product commits, then opening the upstream PR. The sections below are historical.
 
 ## Current Progress (as of 2026-09-07)
 
