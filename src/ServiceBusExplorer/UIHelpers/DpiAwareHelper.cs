@@ -23,6 +23,15 @@ namespace ServiceBusExplorer.UIHelpers
             return control.IsHandleCreated ? (int)NativeMethods.GetDpiForWindow(control.Handle) : systemDpi;
         }
 
+        internal static int GetMonitorDpi(Rectangle bounds)
+        {
+            var rect = new NativeMethods.RECT(bounds);
+            var monitor = NativeMethods.MonitorFromRect(ref rect, NativeMethods.MONITOR_DEFAULTTONEAREST);
+            return NativeMethods.GetDpiForMonitor(monitor, NativeMethods.MDT_EFFECTIVE_DPI, out var dpi, out _) == 0
+                ? (int)dpi
+                : systemDpi;
+        }
+
         internal static int ScaleToCurrentDpi(Control control, int logicalValue)
         {
             return (int)Math.Round(logicalValue * GetCurrentDpi(control) / 96.0);

@@ -46,6 +46,12 @@ namespace ServiceBusExplorer.UIHelpers
         internal static extern uint GetDpiForWindow(IntPtr hwnd);
 
         [DllImport("user32.dll")]
+        internal static extern IntPtr MonitorFromRect(ref RECT lprc, uint dwFlags);
+
+        [DllImport("shcore.dll")]
+        internal static extern int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
+
+        [DllImport("user32.dll")]
         internal static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, ref RECT lParam);
 
         [DllImport("user32.dll")]
@@ -62,6 +68,8 @@ namespace ServiceBusExplorer.UIHelpers
         internal const int WM_ACTIVATE = 0x0006;
         internal const int WA_ACTIVE = 1;
         internal const int WM_DPICHANGED = 0x02E0;
+        internal const uint MONITOR_DEFAULTTONEAREST = 0x0002;
+        internal const int MDT_EFFECTIVE_DPI = 0;
         internal const uint SWP_NOMOVE = 0x0002;
         internal const uint SWP_NOZORDER = 0x0004;
         internal const uint SWP_NOACTIVATE = 0x0010;
