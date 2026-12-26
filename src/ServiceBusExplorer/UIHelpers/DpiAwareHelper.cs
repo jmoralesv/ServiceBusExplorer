@@ -65,8 +65,11 @@ namespace ServiceBusExplorer.UIHelpers
         /// DPI sizes its rows from the cached image and draws the image unscaled, so on a lower-DPI monitor the
         /// rows are too tall and the check mark is cut off, and on a higher-DPI monitor the check mark is too
         /// small. Clearing the cache before a dropdown opens makes WinForms recreate the images at the
-        /// dropdown's DPI. .NET 10 clears this cache itself whenever a menu item's DPI changes, so remove this
-        /// workaround and its callers if the app is migrated to .NET 10.
+        /// dropdown's DPI. A dropdown with a checked item is then laid out again on every opening, because it
+        /// may have been laid out with images of another size: when its menu bar was created on another monitor,
+        /// or before another dropdown replaced the shared images. .NET 10 clears this cache whenever a menu
+        /// item's DPI changes, but all dropdowns still share the images, so test the menus on monitors with
+        /// different DPIs before removing this workaround after a migration to .NET 10.
         /// </remarks>
         internal static void AttachMenuCheckMarkScaling(Control control)
         {
@@ -111,19 +114,21 @@ namespace ServiceBusExplorer.UIHelpers
             // Submenus can be added after the form is created.
             AttachToSubmenus(dropDown);
             var checkMarkSize = dropDown.LogicalToDeviceUnits(logicalCheckMarkSize);
-            var cleared = false;
             foreach (var field in menuCheckMarkImageFields)
             {
                 if (field.GetValue(null) is Image image && image.Size != checkMarkSize)
                 {
                     field.SetValue(null, null);
                     image.Dispose();
-                    cleared = true;
                 }
             }
 
-            if (cleared)
+            if (dropDown.Items.OfType<ToolStripMenuItem>().Any(item => item.CheckState != CheckState.Unchecked))
             {
+                // PerformLayout alone keeps the preferred size that WinForms cached with the old images;
+                // ResumeLayout(false) clears it.
+                dropDown.SuspendLayout();
+                dropDown.ResumeLayout(false);
                 dropDown.PerformLayout();
             }
         }
