@@ -72,7 +72,7 @@ dotnet test -c Release
 ## High DPI Guidance (Core to This Fork)
 
 ### Approach
-- **DPI awareness mode — PerMonitorV2**. It is configured in `App.config`; the manifest declares supported operating systems only. The .NET Framework 4.8 WinForms implementation provides native per-monitor DPI handling for ToolStrip items.
+- **DPI awareness mode — PerMonitorV2**. It is configured in `App.config`; the manifest declares supported operating systems only. The .NET Framework 4.8 WinForms implementation provides native per-monitor DPI handling for ToolStrip items, with two gaps: it caches menu check mark images once per process at the system DPI (`DpiAwareHelper.AttachMenuCheckMarkScaling` works around it; .NET 10 fixes it), and context menus keep the DPI of the monitor where they were first shown.
 - **Autoscaling**: The foundation branch uses `AutoScaleMode.Dpi` with `AutoScaleDimensions = 96F, 96F`. `EnableWindowsFormsHighDpiAutoResizing=true` belongs in `System.Windows.Forms.ApplicationConfigurationSection`, never `appSettings`.
 - **Cross-monitor moves**: custom-painted controls with hardcoded logical sizes (Grouper, HeaderPanel, tab strips) must recompute on `DpiChanged` (form-level or per-control) using the new `DeviceDpi` / `LogicalToDeviceUnits`, then re-layout and repaint.
 - **Framework helpers**: Use .NET Framework high-DPI APIs such as `LogicalToDeviceUnits` and `ScaleBitmapLogicalToDevice`
