@@ -11,7 +11,8 @@ namespace ServiceBusExplorer.Forms
     /// system DPI, and Windows sends no WM_DPICHANGED when it creates the window on a monitor with
     /// another DPI, so the form replays that message once its handle exists. Later monitor moves then
     /// take the regular WinForms DPI-change path.
-    /// Also re-runs layout after a DPI change so anchored controls fit the rescaled bounds.
+    /// Also re-runs layout after a DPI change so anchored controls fit the rescaled bounds, and attaches the
+    /// menu check mark workaround in DpiAwareHelper to the form's menus.
     /// </summary>
     public class DpiAwareForm : Form
     {
@@ -58,6 +59,7 @@ namespace ServiceBusExplorer.Forms
             }
 
             startupDpiApplied = true;
+            DpiAwareHelper.AttachMenuCheckMarkScaling(this);
             var windowDpi = DpiAwareHelper.GetCurrentDpi(this);
             if (windowDpi != DeviceDpi)
             {

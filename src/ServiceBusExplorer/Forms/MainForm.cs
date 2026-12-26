@@ -284,6 +284,11 @@ namespace ServiceBusExplorer.Forms
         public MainForm(string logMessage)
         {
             InitializeComponent();
+            // Tree nodes show these context menus, so DpiAwareForm cannot reach them through the controls.
+            foreach (var contextMenuStrip in components.Components.OfType<ContextMenuStrip>())
+            {
+                DpiAwareHelper.AttachMenuCheckMarkScaling(contextMenuStrip);
+            }
             newVersionFontSize = (decimal)linkLabelNewVersionAvailable.Font.SizeInPoints;
             treePanelHeaderFontSize = (decimal)panelTreeView.HeaderFont.SizeInPoints;
             mainPanelHeaderFontSize = (decimal)panelMain.HeaderFont.SizeInPoints;
