@@ -1,6 +1,6 @@
 # High DPI Work — Status Summary (2026-12-26)
 
-Handover document for the fork's work on paolosalvatori/ServiceBusExplorer#440.
+Detailed status of the fork's work on paolosalvatori/ServiceBusExplorer#440. Start with `.github/HANDOVER.md` (current state, tools, and next steps).
 Read this together with `.github/copilot-instructions.md` (project/fork overview, monitor test matrix).
 
 ## Decision (LOCKED): PerMonitorV2
@@ -57,8 +57,25 @@ PR1 changes the base class of all 28 forms from `Form` to `DpiAwareForm`, which 
 | Forms | PR1 change | Visual status |
 |---|---|---|
 | `MainForm`, `ConnectForm`, `EventGridConnectForm` | Base class, designer switch, and layout rework | Verified at 100% and 150%, launched on and moved between monitors; probe-checked again on 2026-12-25 |
-| `ChangeStatusForm`, `ClipboardForm`, `DeleteForm`, `NewVersionAvailableForm`, `ParameterForm`, `SelectEntityForm` | Base class, designer switch, and PR1 layout code | Probe-checked on 2026-12-25 at 100% and 150%, launched on each monitor, moved, and returned, against GA 6.3.1 (see "Probe review (2026-12-25)"). The remaining differences are cosmetic. A short human check is still pending |
+| `ChangeStatusForm`, `ClipboardForm`, `DeleteForm`, `NewVersionAvailableForm`, `ParameterForm`, `SelectEntityForm` | Base class, designer switch, and PR1 layout code | Probe-checked on 2026-12-25 at 100% and 150%, launched on each monitor, moved, and returned, against GA 6.3.1 (see "Probe review (2026-12-25)"). The remaining differences are cosmetic. A short human check is still pending (see "Human check of the six PR1 dialogs") |
 | The other 19: `AboutForm`, `ChangeQueueStatusForm`, `CollectionEditorForm`, `ContainerForm`, `CreateEventGridSubscriptionForm`, `CreateEventGridTopicForm`, `DateTimeForm`, `DateTimeRangeForm`, `EventDataForm`, `FilterForm`, `MessageForm`, `OptionForm`, `PublishEventForm`, `ReceiveEventForm`, `ReceiveModeForm`, `RegistrationForm`, `RegistrationsForm`, `TextForm`, `UploadCertificateForm` | Base class only, plus the designer switch for the 16 whose designers used `Font` (`FilterForm` also drops two unused `using` directives) | Probe-checked on 2026-12-25: `AboutForm`, `ChangeQueueStatusForm`, `DateTimeRangeForm`, `FilterForm`, `OptionForm`, `ReceiveModeForm`, `TextForm`. Not checked: the other 12; state this in the PR description. Their detailed testing belongs to later layers |
+
+## Human check of the six PR1 dialogs (pending)
+
+The 2026-12-25 probe review measured these six dialogs on both monitors; this check is the user's visual confirmation, about 10 minutes. Start the Release build (`src\ServiceBusExplorer\bin\Release\ServiceBusExplorer.exe`) on the 100% laptop and connect to a namespace that has a queue. Open each dialog below, then move the main window to the 150% monitor and open each one again. With one dialog open on each monitor, also drag it to the other monitor and back. Look for cut or overlapping text, misplaced buttons, blurry text, and the initial focus, and compare with GA 6.3.1 (`C:\ProgramData\chocolatey\lib\servicebusexplorer\tools\ServiceBusExplorer.exe`) at 100%. Close every dialog with **Cancel**: OK in the Change Status dialog changes the queue's status, and OK in the Warning dialogs deletes entities.
+
+| Dialog (title) | How to open it |
+|---|---|
+| `ChangeStatusForm` ("Change Status") | Right-click a queue, then Set Status, then a status that is not checked, such as Disabled. |
+| `ClipboardForm` ("URL") | Right-click a queue, then Copy Queue URL. |
+| `DeleteForm` ("Warning"), entity variant | Right-click a queue, then Delete Queue. |
+| `DeleteForm` ("Warning"), message variant | Right-click the Queues node, then Delete Queues. |
+| `NewVersionAvailableForm` ("Version Checker") | Click the "New Version … is available" link at the top right of the main window; development builds show it because their version is lower than the latest release. Close the dialog. |
+| `ParameterForm`, rename variant | Right-click a queue, then Rename Queue. The user checked it at 100% on 2026-12-25 (the cursor is in the name box). |
+| `ParameterForm`, IoT Hub variant | Actions, then Create IoT Hub Listener (no connection needed). |
+| `SelectEntityForm` | Select a queue in the tree, then click "..." next to "Forward To:" in its properties. The properties panel behind it belongs to layer 440-2. |
+
+The probe already measured these differences from GA; they are cosmetic and need no report: `ParameterForm`'s controls sit 5px further left, `ChangeStatusForm` is 13px wider, `DeleteForm`'s label sits 4px further left and its message variant is 3px narrower, `NewVersionAvailableForm`'s labels sit 10–12px higher, and window sizes after a move can be 1–2px off.
 
 ## 440-1-foundation — current branch
 
@@ -273,7 +290,7 @@ Observation, not changed: at launch on the 150% monitor, before any DPI change, 
 
 ## Known issue: MainForm not centered when launched on the 100% laptop (2026-12-26)
 
-Found with the trace probe; not fixed. Launched with `CenterScreen` on the 100% laptop next to the 150% primary, MainForm opens at the laptop's top-left corner (`form Shown bounds=-5760,0,1432x879 windowDpi=96`) instead of centered. WinForms centers the window when it creates it, using the size computed at the system DPI (2146×1316), which is larger than the laptop's 1920×1032 work area, so the window starts at the work area's top-left corner. The startup DPI replay then shrinks it to 1432×879 but keeps that corner, and `Form.OnLoad` centers only modal forms again (decompiled `Form.cs:4354-4364`). Launched on the 150% monitor, it is centered (`form Shown bounds=847,386,2146x1316`). A possible fix is to center MainForm again after the replay when its `StartPosition` is `CenterScreen`. Decide whether PR1 fixes it.
+Found with the trace probe; not fixed. Launched with `CenterScreen` on the 100% laptop next to the 150% primary, MainForm opens at the laptop's top-left corner (`form Shown bounds=-5760,0,1432x879 windowDpi=96`) instead of centered. WinForms centers the window when it creates it, using the size computed at the system DPI (2146×1316), which is larger than the laptop's 1920×1032 work area, so the window starts at the work area's top-left corner. The startup DPI replay then shrinks it to 1432×879 but keeps that corner, and `Form.OnLoad` centers only modal forms again (decompiled `Form.cs:4354-4364`). Launched on the 150% monitor, it is centered (`form Shown bounds=847,386,2146x1316`). A possible fix is to center MainForm again after the replay when its `StartPosition` is `CenterScreen`. Decision (user, 2026-12-26): PR1 does not fix it for now; it stays a known issue for a later change.
 
 ## Open: Windows 7 and 8.1 compatibility (decide when creating PR1)
 
@@ -295,15 +312,18 @@ How .NET Framework 4.8 applies `DpiAwareness=PerMonitorV2` on older systems (dec
 
 Options: (a) fall back when the functions are missing, for example by returning `DeviceDpi` or the system DPI from `GetCurrentDpi` and `GetMonitorDpi` and skipping the replay, since WinForms does not handle DPI changes there anyway; (b) ask the maintainers on paolosalvatori/ServiceBusExplorer#440 whether Windows 7 and 8.1 must stay supported; (c) document Windows 10 1607 as the minimum. Test resources: the user has a Windows 7 machine, but no Windows 8.1 machine.
 
+**User direction (2026-12-26):** support Windows 8.1 as the minimum, which drops Windows 7, because `GetDpiForMonitor` needs Windows 8.1. `GetDpiForWindow` and `AdjustWindowRectExForDpi` need Windows 10 1607, though, so with the current code the minimum is Windows 10 1607; supporting Windows 8.1 (and Windows 10 before 1607) needs option (a)'s fallback for those two functions. The same kind of fallback in `GetMonitorDpi` would also keep Windows 7 running. Confirm the minimum with the user and the maintainers on paolosalvatori/ServiceBusExplorer#440, then implement the fallback in PR1.
+
 ## What remains before PR1 (upstream)
 
 1. **Foundation visual gate**: done for the main window (menus, TreeView filter box, Dashboard) and the Connect and Event Grid Connect dialogs. The 2026-12-25 probe review covered MainForm and 15 dialogs on both monitors (see "Probe review (2026-12-25)"). The ThinkPad P16 4K@250% remains untested (the layer minimum is FullHD@100% plus one 4K monitor).
 2. **Final diff review**: in progress. The user reviews the product diff in the GitHub compare view (`fork-tooling...440-1-foundation`) or Visual Studio. Findings so far: the 144-DPI designers (watchlist above) and moving the static DPI helpers out of `DpiAwareForm` (done in "Move DPI helpers from DpiAwareForm to DpiAwareHelper"). The `TabControlHelper` label fix stays in PR1 (user decision, 2026-12-25).
 3. **Short human check**: done by the user on 2026-12-25. Options, Rename, Connect, and the 150%→100%→150% moves passed. It found the View menu check mark issue, fixed on 2026-12-26 (see "View menu check mark (2026-12-26)"). A recheck on 2026-12-26 found the first two glitches in "Menu follow-ups (2026-12-26)", fixed the same day, and the user's recheck after the fixes passed: launched on the 100% laptop, View had no empty band below Options... and rows as tall as GA's, also after resting the pointer on Set Status in a queue's context menu.
 4. **Context menu DPI** (root cause 17): fixed in PR1 on 2026-12-26 (see "Context menu DPI (2026-12-26)"). The user's human check on 2026-12-26 passed and found the missing drop shadow, fixed the same day (glitch 3 in "Menu follow-ups (2026-12-26)"). The user's recheck after the fix passed: a queue's context menu shown on the 150% monitor, then on the 100% laptop after moving the main window there, had its shadow the first time.
-5. **Windows 7/8.1 decision**: see "Open: Windows 7 and 8.1 compatibility". Decide while creating `pr/440-1-foundation`.
-6. **Create `pr/440-1-foundation`**: start from a fresh `upstream/main`, then cherry-pick and consolidate the product commits from `440-1-foundation` into a few reviewable commits. Do not include `fork-tooling` files (this file, `high-dpi-plan.md`, `copilot-instructions.md`, `csharp.instructions.md`). On 2026-12-17, `upstream/main` had 266 commits since this branch's base (2026-07-17) and changed 39 of the 87 files PR1 touched, so expect conflicts and repeat a short visual check at 100% and on one 4K monitor after porting.
-7. **Open the upstream PR** to `paolosalvatori/ServiceBusExplorer` referencing issue #440, only after the user approves. In the description, state which forms were verified and which were not (see "Forms moved to DpiAwareForm in PR1"). Ask maintainers about the merge strategy on #440 at that point, not before.
+5. **Human check of the six PR1 dialogs**: pending (user). Steps in "Human check of the six PR1 dialogs".
+6. **Windows minimum**: the user's direction on 2026-12-26 is Windows 8.1 (see the end of "Open: Windows 7 and 8.1 compatibility"). Confirm it, then add the fallback for the two Windows 10 1607 functions before creating `pr/440-1-foundation`.
+7. **Create `pr/440-1-foundation`**: when to do it is a future decision of the user (2026-12-26). Start from a fresh `upstream/main`, then cherry-pick and consolidate the product commits from `440-1-foundation` into a few reviewable commits. Do not include `fork-tooling` files (this file, `high-dpi-plan.md`, `copilot-instructions.md`, `csharp.instructions.md`, `HANDOVER.md`). On 2026-12-17, `upstream/main` had 266 commits since this branch's base (2026-07-17) and changed 39 of the 87 files PR1 touched, so expect conflicts and repeat a short visual check at 100% and on one 4K monitor after porting.
+8. **Open the upstream PR** to `paolosalvatori/ServiceBusExplorer` referencing issue #440, only after the user approves. In the description, state which forms were verified and which were not (see "Forms moved to DpiAwareForm in PR1"). Ask maintainers about the merge strategy on #440 at that point, not before.
 
 ## Build / test / conventions
 
