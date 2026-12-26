@@ -116,3 +116,4 @@ See `.github/instructions/csharp.instructions.md` for C#-specific conventions.
 - Fork issues track each change set and reference upstream issue #440.
 - The `fork-tooling` branch (which contains this file) is fork-only and is **never** submitted upstream; feature branches are cleaned of it before opening an upstream PR.
 - When referencing the upstream issue in commits/PRs, use the full form `paolosalvatori/ServiceBusExplorer#440`.
+- Current state, verification tools, open items, and next steps: `.github/HANDOVER.md`; details in `.github/instructions/high-dpi-status.md`.
