@@ -125,7 +125,7 @@ I analyzed all 52 commits in `high-dpi-commits` (chronological) and grouped them
 
 ## Current Status (2026-12-26)
 
-Layer 440-1 has passed its visual gate for the main window and the Connect and Event Grid Connect dialogs, and a probe review on 2026-12-25 covered MainForm and 15 dialogs on both monitors. The user's short human check on 2026-12-25 found cut menu check marks on the 100% monitor, fixed on 2026-12-26. See `high-dpi-status.md` ("What remains before PR1") for the current next steps: the user's diff review, a View menu recheck, the context menu DPI decision, the Windows 7/8.1 compatibility decision, creating `pr/440-1-foundation` from `upstream/main` with consolidated product commits, then opening the upstream PR. The sections below are historical.
+Layer 440-1 has passed its visual gate for the main window and the Connect and Event Grid Connect dialogs, and a probe review on 2026-12-25 covered MainForm and 15 dialogs on both monitors. The user's short human check on 2026-12-25 found cut menu check marks on the 100% monitor, and a probe check then found context menus keeping the DPI of the monitor where they were first shown; both were fixed on 2026-12-26. See `high-dpi-status.md` ("What remains before PR1") for the current next steps: the user's diff review, a recheck of the View menu and the context menus, the Windows 7/8.1 compatibility decision, creating `pr/440-1-foundation` from `upstream/main` with consolidated product commits, then opening the upstream PR. The sections below are historical.
 
 ## Current Progress (as of 2026-09-07)
 
