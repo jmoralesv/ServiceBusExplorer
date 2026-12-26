@@ -35,7 +35,7 @@
             this.btnRefresh = new System.Windows.Forms.Button();
             this.btnCancelUpdate = new System.Windows.Forms.Button();
             this.btnCreateDelete = new System.Windows.Forms.Button();
-            this.entityInformationContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.entityInformationContextMenuStrip = new ServiceBusExplorer.Controls.DpiAwareContextMenuStrip(this.components);
             this.copyPartitionInformationToClipboardMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.btnGetPartitions = new System.Windows.Forms.Button();
             this.tabPageDescription.SuspendLayout();
@@ -434,7 +434,7 @@
         private System.Windows.Forms.ListView propertyListView;
         private System.Windows.Forms.ColumnHeader nameColumnHeader;
         private System.Windows.Forms.ColumnHeader valueColumnHeader;
-        private System.Windows.Forms.ContextMenuStrip entityInformationContextMenuStrip;
+        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip entityInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
         private System.Windows.Forms.TabPage tabPagePartitions;
         private Grouper grouperPartitionsList;

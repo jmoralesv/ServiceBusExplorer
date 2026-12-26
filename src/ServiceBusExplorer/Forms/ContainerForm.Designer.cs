@@ -59,7 +59,7 @@ namespace ServiceBusExplorer.Forms
             this.panelMain = new ServiceBusExplorer.Controls.HeaderPanel();
             this.panelLog = new ServiceBusExplorer.Controls.HeaderPanel();
             this.lstLog = new System.Windows.Forms.ListBox();
-            this.logContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.logContextMenuStrip = new ServiceBusExplorer.Controls.DpiAwareContextMenuStrip(this.components);
             this.copyAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.copySelectedToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator27 = new System.Windows.Forms.ToolStripSeparator();
@@ -502,7 +502,7 @@ namespace ServiceBusExplorer.Forms
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem8;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem9;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem10;
-        private System.Windows.Forms.ContextMenuStrip logContextMenuStrip;
+        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip logContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyAllToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem copySelectedToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator27;

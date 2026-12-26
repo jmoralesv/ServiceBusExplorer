@@ -177,7 +177,7 @@
             this.btnCancelUpdate = new System.Windows.Forms.Button();
             this.btnCreateDelete = new System.Windows.Forms.Button();
             this.btnRegistrations = new System.Windows.Forms.Button();
-            this.registrationContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.registrationContextMenuStrip = new ServiceBusExplorer.Controls.DpiAwareContextMenuStrip(this.components);
             this.updateRegistrationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.deleteRegistrationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.templatePropertiesBindingSource = new System.Windows.Forms.BindingSource(this.components);
@@ -3412,7 +3412,7 @@
         private System.Windows.Forms.TextBox txtMpnsPayload;
         private System.Windows.Forms.BindingSource mpnsHeadersBindingSource;
         private System.Windows.Forms.BindingSource mpnsTagsBindingSource;
-        private System.Windows.Forms.ContextMenuStrip registrationContextMenuStrip;
+        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip registrationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem deleteRegistrationToolStripMenuItem;
         private System.Windows.Forms.ImageList imageList;
         private System.Windows.Forms.TextBox txtCurrentRegistrationPage;

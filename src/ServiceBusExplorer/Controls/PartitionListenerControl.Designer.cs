@@ -77,7 +77,7 @@
             this.eventDataPropertyListView = new System.Windows.Forms.ListView();
             this.columnHeader1 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.columnHeader2 = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.eventDataContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.eventDataContextMenuStrip = new ServiceBusExplorer.Controls.DpiAwareContextMenuStrip(this.components);
             this.viewAndSaveEventDataToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator = new System.Windows.Forms.ToolStripSeparator();
             this.saveSelectedEventToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -86,7 +86,7 @@
             this.btnClear = new System.Windows.Forms.Button();
             this.cboReceiverInspector = new System.Windows.Forms.ComboBox();
             this.lblReceiverInspector = new System.Windows.Forms.Label();
-            this.partitionInformationContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.partitionInformationContextMenuStrip = new ServiceBusExplorer.Controls.DpiAwareContextMenuStrip(this.components);
             this.copyPartitionInformationToClipboardMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.saveFileDialog = new System.Windows.Forms.SaveFileDialog();
             this.mainTabControl.SuspendLayout();
@@ -1170,7 +1170,7 @@
         private System.Windows.Forms.SplitContainer eventDataMainSplitContainer;
         private Grouper grouperMessageList;
         private System.Windows.Forms.DataGridView eventDataDataGridView;
-        private System.Windows.Forms.ContextMenuStrip eventDataContextMenuStrip;
+        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip eventDataContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem viewAndSaveEventDataToolStripMenuItem;
         private NumericTextBox txtRefreshInformation;
         private System.Windows.Forms.Label lblRefreshInformation;
@@ -1200,7 +1200,7 @@
         private System.Windows.Forms.ComboBox cboEventDataPerSecond;
         private System.Windows.Forms.ComboBox cboReceiverInspector;
         private System.Windows.Forms.Label lblReceiverInspector;
-        private System.Windows.Forms.ContextMenuStrip partitionInformationContextMenuStrip;
+        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip partitionInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
         private NumericTextBox txtMaxBatchSize;
         private System.Windows.Forms.Label lblMaxBatchSize;

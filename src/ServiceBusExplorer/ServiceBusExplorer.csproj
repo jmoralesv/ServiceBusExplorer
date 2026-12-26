@@ -230,6 +230,9 @@
 		<Compile Update="Controls\DashboardControl.cs">
 			<SubType>UserControl</SubType>
 		</Compile>
+		<Compile Update="Controls\DpiAwareContextMenuStrip.cs">
+			<SubType>Component</SubType>
+		</Compile>
 		<Compile Update="Controls\HandleQueueControl.cs">
 			<SubType>UserControl</SubType>
 		</Compile>

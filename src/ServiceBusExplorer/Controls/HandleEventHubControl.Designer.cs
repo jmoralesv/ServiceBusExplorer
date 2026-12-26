@@ -43,7 +43,7 @@
             this.btnCancelUpdate = new System.Windows.Forms.Button();
             this.btnCreateDelete = new System.Windows.Forms.Button();
             this.authorizationRulesBindingSource = new System.Windows.Forms.BindingSource(this.components);
-            this.entityInformationContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.entityInformationContextMenuStrip = new ServiceBusExplorer.Controls.DpiAwareContextMenuStrip(this.components);
             this.copyPartitionInformationToClipboardMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.dataPointDataGridView = new System.Windows.Forms.DataGridView();
             this.tabPageDescription.SuspendLayout();
@@ -568,7 +568,7 @@
         private CustomTrackBar trackBarPartitionCount;
         private System.Windows.Forms.Label lblPartitionCountValue;
         private System.Windows.Forms.BindingSource authorizationRulesBindingSource;
-        private System.Windows.Forms.ContextMenuStrip entityInformationContextMenuStrip;
+        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip entityInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
         private System.Windows.Forms.DataGridView dataPointDataGridView;
         private CustomTrackBar trackBarMessageRetentionInDays;

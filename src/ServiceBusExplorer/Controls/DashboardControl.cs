@@ -24,7 +24,7 @@ namespace ServiceBusExplorer.Controls
         private Label statusLabel;
         private TableLayoutPanel toolbarPanel;
         private Timer autoRefreshTimer;
-        private ContextMenuStrip contextMenu;
+        private DpiAwareContextMenuStrip contextMenu;
         private Label hintLabel;
         private Panel warningPanel;
 
@@ -350,7 +350,7 @@ namespace ServiceBusExplorer.Controls
             dataGridView.HandleCreated += DataGridView_HandleCreated;
 
             // Context menu
-            contextMenu = new ContextMenuStrip();
+            contextMenu = new DpiAwareContextMenuStrip();
             var refreshItem = new ToolStripMenuItem("Refresh");
             refreshItem.Click += async (s, e) => await RefreshSelectedRowAsync();
             var copyRowItem = new ToolStripMenuItem("Copy row");
