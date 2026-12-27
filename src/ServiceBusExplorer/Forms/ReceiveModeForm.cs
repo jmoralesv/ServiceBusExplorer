@@ -32,7 +32,7 @@ using System.Windows.Forms;
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class ReceiveModeForm : ThemedForm
+    public partial class ReceiveModeForm : DpiAwareForm
     {
         #region Private Constants
         //***************************

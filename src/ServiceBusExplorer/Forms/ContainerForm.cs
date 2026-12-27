@@ -50,7 +50,7 @@ namespace ServiceBusExplorer.Forms
     using ServiceBusExplorer.UIHelpers;
     using ServiceBusExplorer.Utilities.Helpers;
 
-    public sealed partial class ContainerForm : ThemedForm
+    public sealed partial class ContainerForm : DpiAwareForm
     {
         #region Private Constants
         //***************************

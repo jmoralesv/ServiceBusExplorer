@@ -24,7 +24,7 @@
             this.propertyListView = new System.Windows.Forms.ListView();
             this.nameColumnHeader = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.valueColumnHeader = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.partitionInformationContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.partitionInformationContextMenuStrip = new ServiceBusExplorer.Controls.DpiAwareContextMenuStrip(this.components);
             this.copyPartitionInformationToClipboardMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.mainTabControl.SuspendLayout();
             this.tabPageDescription.SuspendLayout();
@@ -151,8 +151,8 @@
             // 
             // HandlePartitionControl
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(215)))), ((int)(((byte)(228)))), ((int)(((byte)(242)))));
             this.Controls.Add(this.mainTabControl);
             this.Controls.Add(this.btnRefresh);
@@ -176,7 +176,7 @@
         private System.Windows.Forms.ListView propertyListView;
         private System.Windows.Forms.ColumnHeader nameColumnHeader;
         private System.Windows.Forms.ColumnHeader valueColumnHeader;
-        private System.Windows.Forms.ContextMenuStrip partitionInformationContextMenuStrip;
+        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip partitionInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
     }
 }

@@ -35,7 +35,7 @@ using ServiceBusExplorer.Properties;
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class AboutForm : ThemedForm
+    public partial class AboutForm : DpiAwareForm
     {
         #region Private Fields
         private readonly Bitmap whiteLogoBitmap = new Bitmap(Resources.WhiteLogo);

@@ -11,7 +11,7 @@ using ServiceBusExplorer.UIHelpers;
 
 namespace ServiceBusExplorer.Forms
 {
-    internal sealed class BodyFilterForm : ThemedForm
+    internal sealed class BodyFilterForm : DpiAwareForm
     {
         private readonly TextBox propertyFilter = new TextBox { Name = "propertyFilter" };
         private readonly TextBox freeText = new TextBox { Name = "freeText" };
@@ -32,7 +32,8 @@ namespace ServiceBusExplorer.Forms
         internal BodyFilterForm(string expression, string text, string path, string value, bool matchCase, string deadLetterReason)
         {
             Text = "Message Filter";
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = MaximizeBox = ShowInTaskbar = false;

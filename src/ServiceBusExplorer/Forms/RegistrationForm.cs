@@ -38,7 +38,7 @@ using ServiceBusExplorer.Utilities.Helpers;
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class RegistrationForm : ThemedForm
+    public partial class RegistrationForm : DpiAwareForm
     {
         #region Private Constants
         //***************************

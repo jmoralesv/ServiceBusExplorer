@@ -47,7 +47,7 @@ namespace ServiceBusExplorer.Forms
 
     using Utilities.Helpers;
 
-    public partial class OptionForm : ThemedForm
+    public partial class OptionForm : DpiAwareForm
     {
         #region Private Constants
         // Messages

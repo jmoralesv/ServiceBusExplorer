@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class PublishEventForm : ThemedForm
+    public partial class PublishEventForm : DpiAwareForm
     {
         #region Private Constants
         private const string ExceptionFormat = "Exception: {0}";

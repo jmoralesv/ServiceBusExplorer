@@ -24,20 +24,18 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using ServiceBusExplorer.Controls;
-using ServiceBusExplorer.Helpers;
 using ServiceBusExplorer.Utilities.Helpers;
 
 #endregion
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class FilterForm : ThemedForm
+    public partial class FilterForm : DpiAwareForm
     {
         #region Private Constants
         //***************************

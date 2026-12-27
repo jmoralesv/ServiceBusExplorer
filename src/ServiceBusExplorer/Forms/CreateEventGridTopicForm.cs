@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class CreateEventGridTopicForm : ThemedForm
+    public partial class CreateEventGridTopicForm : DpiAwareForm
     {
         #region Private Constants
         private const string ExceptionFormat = "Exception: {0}";

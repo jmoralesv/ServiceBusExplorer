@@ -43,7 +43,7 @@
             this.btnCancelUpdate = new System.Windows.Forms.Button();
             this.btnCreateDelete = new System.Windows.Forms.Button();
             this.authorizationRulesBindingSource = new System.Windows.Forms.BindingSource(this.components);
-            this.entityInformationContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.entityInformationContextMenuStrip = new ServiceBusExplorer.Controls.DpiAwareContextMenuStrip(this.components);
             this.copyPartitionInformationToClipboardMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.dataPointDataGridView = new System.Windows.Forms.DataGridView();
             this.tabPageDescription.SuspendLayout();
@@ -514,8 +514,8 @@
             // 
             // HandleEventHubControl
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(215)))), ((int)(((byte)(228)))), ((int)(((byte)(242)))));
             this.Controls.Add(this.mainTabControl);
             this.Controls.Add(this.btnRefresh);
@@ -568,7 +568,7 @@
         private CustomTrackBar trackBarPartitionCount;
         private System.Windows.Forms.Label lblPartitionCountValue;
         private System.Windows.Forms.BindingSource authorizationRulesBindingSource;
-        private System.Windows.Forms.ContextMenuStrip entityInformationContextMenuStrip;
+        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip entityInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
         private System.Windows.Forms.DataGridView dataPointDataGridView;
         private CustomTrackBar trackBarMessageRetentionInDays;

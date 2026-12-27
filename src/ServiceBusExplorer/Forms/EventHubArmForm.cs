@@ -10,7 +10,7 @@ using ServiceBusExplorer.UIHelpers;
 
 namespace ServiceBusExplorer.Forms
 {
-    internal sealed class EventHubArmForm : ThemedForm
+    internal sealed class EventHubArmForm : DpiAwareForm
     {
         private readonly EventHubArmManagement management;
         private readonly Label hubSummary = new Label { AutoSize = true };
@@ -36,7 +36,8 @@ namespace ServiceBusExplorer.Forms
             EntraWindowOwners.Register(this);
             Text = "Event Hub — Azure Resource Manager";
             StartPosition = FormStartPosition.CenterParent;
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(760, 495);
             MinimumSize = new Size(540, 420);
 

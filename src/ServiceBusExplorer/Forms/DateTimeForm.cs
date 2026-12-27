@@ -29,7 +29,7 @@ using System.Windows.Forms;
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class DateTimeForm : ThemedForm
+    public partial class DateTimeForm : DpiAwareForm
     {
         #region Public Constructor
         public DateTimeForm()
