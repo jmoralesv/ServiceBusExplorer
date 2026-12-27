@@ -30,6 +30,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using ServiceBusExplorer.Helpers;
+using ServiceBusExplorer.UIHelpers;
 using ServiceBusExplorer.UIHelpers.Theming;
 using Microsoft.ServiceBus;
 using Microsoft.ServiceBus.Messaging;
@@ -42,7 +43,7 @@ using ServiceBusExplorer.Common.Helpers;
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class ConnectForm : ThemedForm
+    public partial class ConnectForm : DpiAwareForm
     {
         #region Private Constants
 
@@ -102,6 +103,10 @@ namespace ServiceBusExplorer.Forms
 
         private readonly ServiceBusHelper serviceBusHelper;
         private readonly ConfigFileUse configFileUse;
+        private readonly Dictionary<Control, Rectangle> logicalControlBounds = new Dictionary<Control, Rectangle>();
+        private readonly Dictionary<Control, Font> logicalControlFonts = new Dictionary<Control, Font>();
+        private readonly Dictionary<Control, Font> dpiAdjustedControlFonts = new Dictionary<Control, Font>();
+        private Size logicalClientSize;
         private bool ignoreSelectedIndexChange;
         private bool updatingTransportSelection;
         private bool ignoreAuthModeChange;
@@ -125,6 +130,17 @@ namespace ServiceBusExplorer.Forms
             List<EntraTenantIdItem> entraTenantIds)
         {
             InitializeComponent();
+            Disposed += ConnectForm_Disposed;
+            btnOk.Font = lblUri.Font;
+            btnCancel.Font = lblUri.Font;
+            btnSave.Font = lblUri.Font;
+            btnRename.Font = lblUri.Font;
+            btnDelete.Font = lblUri.Font;
+            var layoutDpi = DpiAwareHelper.GetCurrentDpi(this);
+            logicalClientSize = ScaleLogicalSize(ClientSize, layoutDpi, 96);
+            CaptureLogicalLayout(this, layoutDpi);
+            logicalControlBounds[txtUri] = new Rectangle(16, 48, 336, 20);
+            logicalControlBounds[cboServiceBusNamespace] = new Rectangle(16, 32, 336, 21);
 
             this.configFileUse = configFileUse;
             SetConfigFileUseLabelText(lblConfigFileUse);
@@ -166,6 +182,7 @@ namespace ServiceBusExplorer.Forms
             {
                 cboTenantIds.Items.AddRange(entraTenantIds.Select(t => t.DisplayText).ToArray());
             }
+            UpdateNamespaceSelectorLayout();
         }
 
         void SetConfigFileUseLabelText(Label label)
@@ -395,8 +412,7 @@ namespace ServiceBusExplorer.Forms
             lblNamespace.Text = AuthenticationModeLabel;
 
             lblUri.Text = usesRawConnectionStringEditor ? ConnectionStringLabel : UriLabel;
-            txtUri.Multiline = usesRawConnectionStringEditor;
-            txtUri.Size = usesRawConnectionStringEditor ? new Size(336, 44) : new Size(336, 20);
+            UpdateUriEditorLayout(usesRawConnectionStringEditor);
             toolTip.SetToolTip(txtUri, usesRawConnectionStringEditor ? ConnectionStringTooltip : UriTooltip);
 
             lblEntityPath.Visible = !usesRawConnectionStringEditor;
@@ -429,6 +445,153 @@ namespace ServiceBusExplorer.Forms
                 txtIssuerName.Visible = true;
                 cboTenantIds.Visible = false;
             }
+        }
+
+        protected override void OnDpiScaleChanged()
+        {
+            RestoreLogicalLayout(DpiAwareHelper.GetCurrentDpi(this));
+            UpdateNamespaceSelectorLayout();
+            GetSelectionState(out var connectionStringType, out var containsStsEndpoint, out _);
+            UpdateUriEditorLayout(UsesRawConnectionStringEditor(connectionStringType, containsStsEndpoint));
+        }
+
+        private void CaptureLogicalLayout(Control parent, int layoutDpi)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                var bounds = child.Bounds;
+                logicalControlBounds[child] = new Rectangle(
+                    DpiAwareHelper.ScaleBetweenDpi(bounds.X, layoutDpi, 96),
+                    DpiAwareHelper.ScaleBetweenDpi(bounds.Y, layoutDpi, 96),
+                    DpiAwareHelper.ScaleBetweenDpi(bounds.Width, layoutDpi, 96),
+                    DpiAwareHelper.ScaleBetweenDpi(bounds.Height, layoutDpi, 96));
+                logicalControlFonts[child] = child.Font;
+                CaptureLogicalLayout(child, layoutDpi);
+            }
+        }
+
+        private void RestoreLogicalLayout(int dpi)
+        {
+            SuspendLayoutTree(this);
+            try
+            {
+                ClientSize = ScaleLogicalSize(logicalClientSize, 96, dpi);
+                RestoreLogicalControlBounds(this, dpi);
+            }
+            finally
+            {
+                ResumeLayoutTree(this);
+            }
+
+            PerformLayout();
+        }
+
+        private void RestoreLogicalControlBounds(Control parent, int dpi)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                if (logicalControlBounds.TryGetValue(child, out var bounds))
+                {
+                    child.Bounds = new Rectangle(
+                        DpiAwareHelper.ScaleBetweenDpi(bounds.X, 96, dpi),
+                        DpiAwareHelper.ScaleBetweenDpi(bounds.Y, 96, dpi),
+                        DpiAwareHelper.ScaleBetweenDpi(bounds.Width, 96, dpi),
+                        DpiAwareHelper.ScaleBetweenDpi(bounds.Height, 96, dpi));
+                }
+
+                if (logicalControlFonts.TryGetValue(child, out var font))
+                {
+                    SetLogicalFont(child, font);
+                }
+
+                RestoreLogicalControlBounds(child, dpi);
+            }
+        }
+
+        private void SetLogicalFont(Control control, Font logicalFont)
+        {
+            var effectiveFontSize = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, logicalFont.SizeInPoints);
+            dpiAdjustedControlFonts.TryGetValue(control, out var previousFont);
+            if (previousFont != null && Math.Abs(previousFont.SizeInPoints - effectiveFontSize) < 0.01F)
+            {
+                return;
+            }
+
+            var effectiveFont = Math.Abs(effectiveFontSize - logicalFont.SizeInPoints) < 0.01F
+                ? logicalFont
+                : new Font(logicalFont.FontFamily, effectiveFontSize, logicalFont.Style, GraphicsUnit.Point);
+            control.Font = effectiveFont;
+
+            if (ReferenceEquals(effectiveFont, logicalFont))
+            {
+                dpiAdjustedControlFonts.Remove(control);
+            }
+            else
+            {
+                dpiAdjustedControlFonts[control] = effectiveFont;
+            }
+
+            previousFont?.Dispose();
+        }
+
+        private void ConnectForm_Disposed(object sender, EventArgs e)
+        {
+            foreach (var font in dpiAdjustedControlFonts.Values)
+            {
+                font.Dispose();
+            }
+        }
+
+        private static Size ScaleLogicalSize(Size logicalSize, int sourceDpi, int targetDpi)
+        {
+            return new Size(
+                DpiAwareHelper.ScaleBetweenDpi(logicalSize.Width, sourceDpi, targetDpi),
+                DpiAwareHelper.ScaleBetweenDpi(logicalSize.Height, sourceDpi, targetDpi));
+        }
+
+        private static void SuspendLayoutTree(Control control)
+        {
+            control.SuspendLayout();
+            foreach (Control child in control.Controls)
+            {
+                SuspendLayoutTree(child);
+            }
+        }
+
+        private static void ResumeLayoutTree(Control control)
+        {
+            foreach (Control child in control.Controls)
+            {
+                ResumeLayoutTree(child);
+            }
+
+            control.ResumeLayout(false);
+        }
+
+        private void UpdateUriEditorLayout(bool usesRawConnectionStringEditor)
+        {
+            txtUri.Multiline = usesRawConnectionStringEditor;
+            var margin = DpiAwareHelper.ScaleToCurrentDpi(this, 16);
+            var top = DpiAwareHelper.ScaleToCurrentDpi(this, 48);
+            var width = Math.Max(0, grouperServiceBusNamespaceSettings.Width - margin * 2);
+            var height = usesRawConnectionStringEditor
+                ? txtIssuerSecret.Bottom - top
+                : Math.Max(DpiAwareHelper.ScaleToCurrentDpi(this, 20), txtUri.PreferredSize.Height);
+
+            txtUri.SetBounds(margin, top, width, height);
+        }
+
+        private void UpdateNamespaceSelectorLayout()
+        {
+            var margin = DpiAwareHelper.ScaleToCurrentDpi(this, 16);
+            var top = DpiAwareHelper.ScaleToCurrentDpi(this, 32);
+            var width = Math.Max(0, grouperServiceBusNamespaces.Width - margin * 2);
+            var height = Math.Max(
+                DpiAwareHelper.ScaleToCurrentDpi(this, 21),
+                cboServiceBusNamespace.PreferredSize.Height);
+
+            cboServiceBusNamespace.SetBounds(margin, top, width, height);
+            cboServiceBusNamespace.DropDownWidth = width;
         }
 
         private void UpdateSelectedEntitiesUi(bool isEntra)
