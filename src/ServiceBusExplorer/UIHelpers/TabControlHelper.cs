@@ -142,9 +142,18 @@ namespace ServiceBusExplorer.UIHelpers
                     // Draw out the label.
                     var labelRect = new Rectangle(tabBackgroundRect.X + iconOffset, tabBackgroundRect.Y + 5,
                                                   tabBackgroundRect.Width - iconOffset, tabBackgroundRect.Height - 3);
-                    using (var sf = new StringFormat { Alignment = StringAlignment.Center, HotkeyPrefix = HotkeyPrefix.Show })
+                    // GDI+ sizes fonts with the system DPI, so convert 8.25pt to the monitor's DPI. The tab
+                    // width comes from the control's font, so keep the label on one line instead of breaking it.
+                    var fontSize = DpiAwareHelper.ScaleFontSizeForCurrentDpi(tabControl, 8.25F);
+                    using (var font = new Font(e.Font.FontFamily, fontSize, e.Font.Style))
+                    using (var sf = new StringFormat(StringFormatFlags.NoWrap | StringFormatFlags.NoClip)
                     {
-                        e.Graphics.DrawString(tabName, new Font(e.Font.FontFamily, 8.25F, e.Font.Style), foreBrush, labelRect, sf);
+                        Alignment = StringAlignment.Center,
+                        HotkeyPrefix = HotkeyPrefix.Show,
+                        Trimming = StringTrimming.None
+                    })
+                    {
+                        e.Graphics.DrawString(tabName, font, foreBrush, labelRect, sf);
                     }
                 }
             }
