@@ -5,7 +5,7 @@
 		<ProductVersion>8.0.30703</ProductVersion>
 		<ProjectGuid>{32754F39-E353-4607-94FE-B9B9ACFD58EF}</ProjectGuid>
 		<OutputType>WinExe</OutputType>
-		<TargetFramework>net472</TargetFramework>
+		<TargetFramework>net48</TargetFramework>
 		<!-- Broker native assets must not implicitly change the application to x86 on Windows. -->
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
@@ -56,6 +56,7 @@
 	</PropertyGroup>
 	<PropertyGroup>
 		<ApplicationIcon>NewServiceBusExplorerLogo.ico</ApplicationIcon>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
 	</PropertyGroup>
 	<PropertyGroup>
 		<StartupObject />
@@ -230,6 +231,9 @@
 		</Compile>
 		<Compile Update="Controls\DashboardControl.cs">
 			<SubType>UserControl</SubType>
+		</Compile>
+		<Compile Update="Controls\DpiAwareContextMenuStrip.cs">
+			<SubType>Component</SubType>
 		</Compile>
 		<Compile Update="Controls\HandleQueueControl.cs">
 			<SubType>UserControl</SubType>
