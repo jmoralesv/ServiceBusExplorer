@@ -115,7 +115,7 @@ namespace ServiceBusExplorer.Forms
             // lblMessage
             // 
             this.lblMessage.AutoSize = true;
-            this.lblMessage.Location = new System.Drawing.Point(60, 24);
+            this.lblMessage.Location = new System.Drawing.Point(56, 24);
             this.lblMessage.Name = "lblMessage";
             this.lblMessage.Size = new System.Drawing.Size(33, 13);
             this.lblMessage.TabIndex = 0;
@@ -141,7 +141,6 @@ namespace ServiceBusExplorer.Forms
             // 
             this.accidentalDeletionPreventionCheckControl.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.accidentalDeletionPreventionCheckControl.AutoSize = true;
             this.accidentalDeletionPreventionCheckControl.BackColor = System.Drawing.Color.Cornsilk;
             this.accidentalDeletionPreventionCheckControl.DeletionScopePromptText = "Deletion Type";
             this.accidentalDeletionPreventionCheckControl.DisableFurtherChecks = false;
@@ -153,8 +152,8 @@ namespace ServiceBusExplorer.Forms
             // 
             // DeleteForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(215)))), ((int)(((byte)(228)))), ((int)(((byte)(242)))));
             this.ClientSize = new System.Drawing.Size(312, 108);
             this.Controls.Add(this.mainPanel);

@@ -28,34 +28,41 @@
         /// </summary>
         private void InitializeComponent()
         {
-			this.pnlFlowLayout = new System.Windows.Forms.FlowLayoutPanel();
+			this.tableLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
 			this.lblMessage = new System.Windows.Forms.Label();
 			this.lblDeletionScopePromptText = new System.Windows.Forms.Label();
 			this.txtDeletionScopePromptCheck = new System.Windows.Forms.TextBox();
 			this.lblExplanation = new System.Windows.Forms.Label();
 			this.chkDisableAccidentalDeletionPrevention = new System.Windows.Forms.CheckBox();
-			this.pnlFlowLayout.SuspendLayout();
+			this.tableLayoutPanel.SuspendLayout();
 			this.SuspendLayout();
 			// 
-			// pnlFlowLayout
+			// tableLayoutPanel
 			// 
-			this.pnlFlowLayout.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.pnlFlowLayout.AutoSize = true;
-			this.pnlFlowLayout.Controls.Add(this.lblMessage);
-			this.pnlFlowLayout.Controls.Add(this.lblDeletionScopePromptText);
-			this.pnlFlowLayout.Controls.Add(this.txtDeletionScopePromptCheck);
-			this.pnlFlowLayout.Controls.Add(this.lblExplanation);
-			this.pnlFlowLayout.Controls.Add(this.chkDisableAccidentalDeletionPrevention);
-			this.pnlFlowLayout.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-			this.pnlFlowLayout.Location = new System.Drawing.Point(0, 0);
-			this.pnlFlowLayout.Name = "pnlFlowLayout";
-			this.pnlFlowLayout.Size = new System.Drawing.Size(484, 141);
-			this.pnlFlowLayout.TabIndex = 3;
+			this.tableLayoutPanel.AutoSize = true;
+			this.tableLayoutPanel.ColumnCount = 1;
+			this.tableLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+			this.tableLayoutPanel.Controls.Add(this.lblMessage, 0, 0);
+			this.tableLayoutPanel.Controls.Add(this.lblDeletionScopePromptText, 0, 1);
+			this.tableLayoutPanel.Controls.Add(this.txtDeletionScopePromptCheck, 0, 2);
+			this.tableLayoutPanel.Controls.Add(this.lblExplanation, 0, 3);
+			this.tableLayoutPanel.Controls.Add(this.chkDisableAccidentalDeletionPrevention, 0, 4);
+			this.tableLayoutPanel.Dock = System.Windows.Forms.DockStyle.Top;
+			this.tableLayoutPanel.Location = new System.Drawing.Point(0, 0);
+			this.tableLayoutPanel.Name = "tableLayoutPanel";
+			this.tableLayoutPanel.RowCount = 5;
+			this.tableLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
+			this.tableLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
+			this.tableLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
+			this.tableLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
+			this.tableLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle());
+			this.tableLayoutPanel.Size = new System.Drawing.Size(484, 141);
+			this.tableLayoutPanel.TabIndex = 3;
 			// 
 			// lblMessage
 			// 
 			this.lblMessage.AutoSize = true;
+			this.lblMessage.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.lblMessage.Location = new System.Drawing.Point(3, 8);
 			this.lblMessage.Margin = new System.Windows.Forms.Padding(3, 8, 3, 0);
 			this.lblMessage.Name = "lblMessage";
@@ -91,6 +98,7 @@
 			// lblExplanation
 			// 
 			this.lblExplanation.AutoSize = true;
+			this.lblExplanation.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.lblExplanation.Location = new System.Drawing.Point(3, 79);
 			this.lblExplanation.Margin = new System.Windows.Forms.Padding(3, 8, 3, 8);
 			this.lblExplanation.Name = "lblExplanation";
@@ -112,15 +120,14 @@
 			// 
 			// AccidentalDeletionPreventionCheckControl
 			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-			this.AutoSize = true;
+			this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
 			this.BackColor = System.Drawing.Color.Cornsilk;
-			this.Controls.Add(this.pnlFlowLayout);
+			this.Controls.Add(this.tableLayoutPanel);
 			this.Name = "AccidentalDeletionPreventionCheckControl";
 			this.Size = new System.Drawing.Size(484, 144);
-			this.pnlFlowLayout.ResumeLayout(false);
-			this.pnlFlowLayout.PerformLayout();
+			this.tableLayoutPanel.ResumeLayout(false);
+			this.tableLayoutPanel.PerformLayout();
 			this.ResumeLayout(false);
 			this.PerformLayout();
 
@@ -128,7 +135,7 @@
 
         #endregion
 
-        private System.Windows.Forms.FlowLayoutPanel pnlFlowLayout;
+        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel;
         private System.Windows.Forms.Label lblMessage;
         private System.Windows.Forms.Label lblDeletionScopePromptText;
         private System.Windows.Forms.TextBox txtDeletionScopePromptCheck;

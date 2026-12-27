@@ -24,13 +24,14 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 using Microsoft.ServiceBus.Messaging;
 
 #endregion
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class ChangeStatusForm : ThemedForm
+    public partial class ChangeStatusForm : DpiAwareForm
     {
         #region Private Constants
         //***************************
@@ -40,6 +41,7 @@ namespace ServiceBusExplorer.Forms
         private const string DisableFormat = "This operation will disable the {0} {1}. Do you want to continue?";
         private const string SetStatusFormat = "This operation will set the status of the {0} {1} to {2}. Do you want to continue?";
         private const string Unknown = "Unknown";
+        private const int widthPadding = 88;
         #endregion
 
         #region Public Constructor
@@ -60,7 +62,7 @@ namespace ServiceBusExplorer.Forms
                 lblMessage.Text = string.Format(SetStatusFormat, entityType ?? Unknown, entityName ?? Unknown, desiredStatus.ToString());
             }
             
-            Width = lblMessage.Width + 72;
+            Width = lblMessage.Width + DpiAwareHelper.ScaleToCurrentDpi(this, widthPadding);
         }
         #endregion
 

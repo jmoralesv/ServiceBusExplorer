@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 
 namespace ServiceBusExplorer.Controls
 {
@@ -11,10 +13,16 @@ namespace ServiceBusExplorer.Controls
         private const string DeletionBlockedMessage = "The deletion will not proceed unless you indicate your intention by typing the name of the item shown.";
         #endregion
 
+        private readonly Dictionary<Control, Padding> logicalMargins = new Dictionary<Control, Padding>();
+
         #region Public Constructors
         public AccidentalDeletionPreventionCheckControl()
         {
             InitializeComponent();
+            foreach (Control child in tableLayoutPanel.Controls)
+            {
+                logicalMargins[child] = ScaleMargin(child.Margin, DeviceDpi, 96);
+            }
         }
         #endregion
 
@@ -52,6 +60,27 @@ namespace ServiceBusExplorer.Controls
 
             return isAccepted;
         }
+
+        // WinForms does not rescale the margins of this control's children reliably when the form's DPI
+        // changes, so the form restores them from their 96-DPI values and sizes the control to its content.
+        public void UpdateLayout(int dpi, int width)
+        {
+            foreach (var logicalMargin in logicalMargins)
+            {
+                logicalMargin.Key.Margin = ScaleMargin(logicalMargin.Value, 96, dpi);
+            }
+
+            Size = new Size(width, tableLayoutPanel.GetPreferredSize(new Size(width, 0)).Height);
+        }
         #endregion
+
+        private static Padding ScaleMargin(Padding margin, int sourceDpi, int targetDpi)
+        {
+            return new Padding(
+                DpiAwareHelper.ScaleBetweenDpi(margin.Left, sourceDpi, targetDpi),
+                DpiAwareHelper.ScaleBetweenDpi(margin.Top, sourceDpi, targetDpi),
+                DpiAwareHelper.ScaleBetweenDpi(margin.Right, sourceDpi, targetDpi),
+                DpiAwareHelper.ScaleBetweenDpi(margin.Bottom, sourceDpi, targetDpi));
+        }
     }
 }

@@ -26,15 +26,16 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 
 #endregion
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class ParameterForm : ThemedForm
+    public partial class ParameterForm : DpiAwareForm
     {
         #region Private Fields
-        private IList<bool> canBeNullList;
+        private readonly IList<bool> canBeNullList;
         private readonly IList<Control> textBoxList; 
         #endregion
 
@@ -51,26 +52,36 @@ namespace ServiceBusExplorer.Forms
                 return;
             }
             this.canBeNullList = canBeNullList;
-            var labelY = 16;
-            var textBoxY = 32;
-            var textBoxWidth = mainPanel.Size.Width - 32;
+
+            var positionX = 16;
+            var labelY = DpiAwareHelper.ScaleToCurrentDpi(this, 16);
+            var labelWidth = 400;
+            var labelHeight = DpiAwareHelper.ScaleToCurrentDpi(this, 20);
+            var labelYStep = DpiAwareHelper.ScaleToCurrentDpi(this, 48);
+
+            var textBoxY = DpiAwareHelper.ScaleToCurrentDpi(this, 32);
+            var textBoxWidth = mainPanel.Size.Width - DpiAwareHelper.ScaleToCurrentDpi(this, 32);
+            var textBoxHeight = DpiAwareHelper.ScaleToCurrentDpi(this, 24);
+            var textBoxYStep = DpiAwareHelper.ScaleToCurrentDpi(this, 48);
+
             for (var i = 0; i < parameterNameList.Count; i++)
             {
                 var parameter = parameterNameList[i];
                 var label = new Label
                 {
-                    Name = string.Format("lbl{0}", parameter),
-                    Text = string.Format("{0}:", parameter),
-                    Location = new Point(16, labelY),
-                    Size = new Size(400, 20)
+                    Name = $"lbl{parameter}",
+                    Text = $"{parameter}:",
+                    Location = new Point(positionX, labelY),
+                    Size = new Size(labelWidth, labelHeight)
                 };
                 mainPanel.Controls.Add(label);
+
                 var textBox = new TextBox
                 {
-                    Name = string.Format("txt{0}", parameter),
+                    Name = $"txt{parameter}",
                     AutoSize = false,
-                    Size = new Size(textBoxWidth, 24),
-                    Location = new Point(16, textBoxY),
+                    Size = new Size(textBoxWidth, textBoxHeight),
+                    Location = new Point(positionX, textBoxY),
                     Tag = i 
                 };
                 
@@ -85,11 +96,12 @@ namespace ServiceBusExplorer.Forms
                 }
                 mainPanel.Controls.Add(textBox);
                 textBox.BringToFront();
-                labelY += 48;
-                textBoxY += 48;
+                labelY += labelYStep;
+                textBoxY += textBoxYStep;
             }
+
             textBoxList = mainPanel.Controls.Cast<Control>().Where(c => c is TextBox).ToList();
-            var delta = parameterNameList.Count*48;
+            var delta = parameterNameList.Count * labelYStep;
             Size = new Size(Size.Width, Size.Height + delta);
             textBox_TextChanged(null, null);
         }

@@ -25,12 +25,13 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using ServiceBusExplorer.Helpers;
+using ServiceBusExplorer.UIHelpers;
 
 #endregion
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class DeleteForm : ThemedForm
+    public partial class DeleteForm : DpiAwareForm
     {
         #region Private Constants
         //***************************
@@ -38,6 +39,8 @@ namespace ServiceBusExplorer.Forms
         //***************************
         private const string MessageFormat = "The {0} {1} will be permanently deleted.";
         private const string Unknown = "Unknown";
+        private const int widthPadding = 88;
+        private const int buttonTopPadding = 9;
         #endregion
 
         #region Private Fields
@@ -50,7 +53,7 @@ namespace ServiceBusExplorer.Forms
         {
             InitializeComponent();
             lblMessage.Text = string.Format(message);
-            Width = lblMessage.Width + 88;
+            Width = lblMessage.Width + DpiAwareHelper.ScaleToCurrentDpi(this, widthPadding);
         }
 
         public DeleteForm(string entityName, string entityType)
@@ -59,7 +62,7 @@ namespace ServiceBusExplorer.Forms
             lblMessage.Text = string.Format(MessageFormat,
                                             entityType ?? Unknown,
                                             entityName ?? Unknown);
-            Width = lblMessage.Width + 88;
+            Width = lblMessage.Width + DpiAwareHelper.ScaleToCurrentDpi(this, widthPadding);
         }
         #endregion
 
@@ -78,16 +81,32 @@ namespace ServiceBusExplorer.Forms
 
                 accidentalDeletionPreventionCheckControl.DeletionScopePromptText = deletionScopePromptText;
                 accidentalDeletionPreventionCheckControl.Visible = true;
-
-                accidentalDeletionPreventionCheckControl.Top = mainPanel.Bottom;
-                buttonsPanel.Top = accidentalDeletionPreventionCheckControl.Bottom;
-
-                accidentalDeletionPreventionCheckControl.Width = ClientSize.Width;
-
-                ClientSize = new Size(ClientSize.Width, buttonsPanel.Bottom);
+                LayoutAccidentalDeletionPreventionCheck();
             }
         }
         #endregion
+
+        protected override void OnDpiScaleChanged()
+        {
+            LayoutAccidentalDeletionPreventionCheck();
+        }
+
+        private void LayoutAccidentalDeletionPreventionCheck()
+        {
+            if (!useAccidentalDeletionPreventionCheck)
+            {
+                return;
+            }
+
+            accidentalDeletionPreventionCheckControl.Top = mainPanel.Bottom;
+            accidentalDeletionPreventionCheckControl.UpdateLayout(DpiAwareHelper.GetCurrentDpi(this), ClientSize.Width);
+            buttonsPanel.Top = accidentalDeletionPreventionCheckControl.Bottom;
+            ClientSize = new Size(ClientSize.Width, buttonsPanel.Bottom);
+
+            // The buttons are anchored to the bottom, but the anchors do not follow a client size that changes
+            // while WinForms handles a DPI change.
+            btnOk.Top = btnCancel.Top = buttonsPanel.Top + DpiAwareHelper.ScaleToCurrentDpi(this, buttonTopPadding);
+        }
 
         #region Event Handlers
         private void btnOk_Click(object sender, EventArgs e)

@@ -24,19 +24,22 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ServiceBusExplorer.UIHelpers;
 
 #endregion
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class ClipboardForm : ThemedForm
+    public partial class ClipboardForm : DpiAwareForm
     {
+        private const int widthPadding = 88;
+
         #region Public Constructor
         public ClipboardForm(string url)
         {
             InitializeComponent();
             lblUrl.Text = string.Format(url);
-            Width = lblUrl.Width + 80;
+            Width = lblUrl.Width + DpiAwareHelper.ScaleToCurrentDpi(this, widthPadding);
         }
         #endregion
 
