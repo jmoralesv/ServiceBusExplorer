@@ -62,7 +62,7 @@ using ServiceBusExplorer.UIHelpers.Theming;
 
 namespace ServiceBusExplorer.Forms
 {
-    public partial class MainForm : ThemedForm
+    public partial class MainForm : DpiAwareForm
     {
         #region Private Constants
         //***************************
@@ -242,6 +242,17 @@ namespace ServiceBusExplorer.Forms
         private bool importing;
         private readonly int mainSplitterDistance;
         private readonly int splitterContainerDistance;
+        private bool dpiLayoutInitialized;
+        private bool dpiLayoutUpdatePending;
+        private int dpiLayoutRevision;
+        private double pendingMainSplitterRatio;
+        private double pendingTreeSplitterRatio;
+        private decimal newVersionFontSize;
+        private decimal treePanelHeaderFontSize;
+        private decimal mainPanelHeaderFontSize;
+        private decimal logPanelHeaderFontSize;
+        private readonly Dictionary<HeaderPanel, Font> logicalHeaderFonts = new Dictionary<HeaderPanel, Font>();
+        private readonly Dictionary<HeaderPanel, Font> appliedHeaderFonts = new Dictionary<HeaderPanel, Font>();
         private ConfigFileUse configFileUse;
         private decimal treeViewFontSize;
         private decimal logFontSize;
@@ -295,8 +306,20 @@ namespace ServiceBusExplorer.Forms
             EntraWindowOwners.Register(this, mainWindow: true);
             queueContextMenuStrip.Opening += (_, __) => UpdateRenameAvailability();
             topicContextMenuStrip.Opening += (_, __) => UpdateRenameAvailability();
-            eventGridRootContextMenuStrip = new ContextMenuStrip(components);
+            eventGridRootContextMenuStrip = new DpiAwareContextMenuStrip(components);
             eventGridRootContextMenuStrip.Items.Add("Refresh Event Grid Topics", null, async (sender, args) => await ShowEventGridEntities());
+            // Tree nodes show these context menus, so DpiAwareForm cannot reach them through the controls.
+            foreach (var contextMenuStrip in components.Components.OfType<ContextMenuStrip>())
+            {
+                DpiAwareHelper.AttachMenuCheckMarkScaling(contextMenuStrip);
+            }
+            newVersionFontSize = (decimal)linkLabelNewVersionAvailable.Font.SizeInPoints;
+            treePanelHeaderFontSize = (decimal)panelTreeView.HeaderFont.SizeInPoints;
+            mainPanelHeaderFontSize = (decimal)panelMain.HeaderFont.SizeInPoints;
+            logPanelHeaderFontSize = (decimal)panelLog.HeaderFont.SizeInPoints;
+            logicalHeaderFonts.Add(panelTreeView, panelTreeView.HeaderFont);
+            logicalHeaderFonts.Add(panelMain, panelMain.HeaderFont);
+            logicalHeaderFonts.Add(panelLog, panelLog.HeaderFont);
             logTask = Task.Factory.StartNew(AsyncWriteToLog).ContinueWith(t =>
             {
                 if (t.IsFaulted && t.Exception != null)
@@ -306,8 +329,12 @@ namespace ServiceBusExplorer.Forms
             });
             mainSplitterDistance = mainSplitContainer.SplitterDistance;
             splitterContainerDistance = splitContainer.SplitterDistance;
-            treeViewFontSize = (decimal)serviceBusTreeView.Font.Size;
-            logFontSize = (decimal)lstLog.Font.Size;
+            var defaultSettings = new MainSettings();
+            defaultSettings.SetDefault();
+            treeViewFontSize = defaultSettings.TreeViewFontSize;
+            logFontSize = defaultSettings.LogFontSize;
+            SetFontSize(serviceBusTreeView, treeViewFontSize);
+            SetFontSize(lstLog, logFontSize);
             Trace.Listeners.Add(new LogTraceListener(MainForm.StaticWriteToLog));
             mainSingletonMainForm = this;
             serviceBusHelper = new ServiceBusHelper(WriteToLog);
@@ -652,7 +679,21 @@ namespace ServiceBusExplorer.Forms
             argumentName = argument;
             argumentValue = value;
         }
-#endregion
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            LayoutMainSplitContainer();
+            PerformLayoutTree(mainSplitContainer);
+            SynchronizeDpiAutoScaleDimensions(DeviceDpi);
+        }
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            var mainSplitterRatio = GetSplitterRatio(mainSplitContainer);
+            var treeSplitterRatio = GetSplitterRatio(splitContainer);
+            base.OnDpiChanged(e);
+            QueueDpiLayout(mainSplitterRatio, treeSplitterRatio);
+        }
+        #endregion
 
         #region Event Handlers
         private void duplicateSubscriptionMenuItem_Click(object sender, EventArgs e)
@@ -823,8 +864,8 @@ namespace ServiceBusExplorer.Forms
             var mainSettings = new MainSettings
             {
                 ThemeMode = ThemeManager.Mode,
-                LogFontSize = (decimal)lstLog.Font.Size,
-                TreeViewFontSize = (decimal)serviceBusTreeView.Font.Size,
+                LogFontSize = logFontSize,
+                TreeViewFontSize = treeViewFontSize,
                 RetryCount = RetryHelper.RetryCount,
                 RetryTimeout = RetryHelper.RetryTimeout,
                 ReceiveTimeout = ReceiveTimeout,
@@ -889,9 +930,12 @@ namespace ServiceBusExplorer.Forms
                     LoadSavedConnections(EnvironmentConnectionString);
                 }
 
+                logFontSize = optionForm.MainSettings.LogFontSize;
+                treeViewFontSize = optionForm.MainSettings.TreeViewFontSize;
                 lstLog.Font = new Font(lstLog.Font.FontFamily, (float)optionForm.MainSettings.LogFontSize);
                 serviceBusTreeView.Font = new Font(serviceBusTreeView.Font.FontFamily,
                     (float)optionForm.MainSettings.TreeViewFontSize);
+                UpdateTreeViewItemHeight();
                 RetryHelper.RetryCount = optionForm.MainSettings.RetryCount;
                 RetryHelper.RetryTimeout = optionForm.MainSettings.RetryTimeout;
                 ReceiveTimeout = optionForm.MainSettings.ReceiveTimeout;
@@ -4433,6 +4477,7 @@ namespace ServiceBusExplorer.Forms
             {
                 treeViewFontSize = tempTreeViewFontSize;
                 serviceBusTreeView.Font = new Font(serviceBusTreeView.Font.FontFamily, (float)treeViewFontSize);
+                UpdateTreeViewItemHeight();
             }
 
             RetryHelper.RetryCount = readSettings.RetryCount;
@@ -4623,7 +4668,7 @@ namespace ServiceBusExplorer.Forms
                         ok = true;
                     }
                     var width = panelMain.Width - 4;
-                    var height = panelMain.Height - 26;
+                    var height = panelMain.Height - (panelMain.HeaderHeight + 6);
                     control.Width = width < ControlMinWidth ? ControlMinWidth : width;
                     control.Height = height < ControlMinHeight ? ControlMinHeight : height;
                 }
@@ -4656,6 +4701,7 @@ namespace ServiceBusExplorer.Forms
                 MessageBox.Show(message);
             }
         }
+
         #endregion
 
         #region Private Static Methods
@@ -6897,12 +6943,174 @@ namespace ServiceBusExplorer.Forms
             return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(url.Split('/').Aggregate((left, right) => left + '_' + right));
         }
 
+        private void UpdateTreeViewItemHeight()
+        {
+            ScaleTreeViewItemHeight(serviceBusTreeView);
+        }
+
+        protected override void OnDpiScaleChanged()
+        {
+            if (!dpiLayoutInitialized)
+            {
+                SetSplitterDistance(mainSplitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, mainSplitterDistance));
+                SetSplitterDistance(splitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, splitterContainerDistance));
+                dpiLayoutInitialized = true;
+            }
+
+            SetFontSize(serviceBusTreeView, treeViewFontSize);
+            SetFontSize(lstLog, logFontSize);
+            SetFontSize(mainTabControl, 8.25m);
+            SetFontSize(linkLabelNewVersionAvailable, newVersionFontSize);
+            SetFontSize(clearFilterButton, 9m);
+
+            SetHeaderPanelFont(panelTreeView, treePanelHeaderFontSize);
+            SetHeaderPanelFont(panelMain, mainPanelHeaderFontSize);
+            SetHeaderPanelFont(panelLog, logPanelHeaderFontSize);
+            UpdateTreeViewItemHeight();
+            dashboardControl.UpdateDpiMetrics();
+            LayoutMainSplitContainer();
+        }
+
         private void setDefaultLayouToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            mainSplitContainer.SplitterDistance = mainSplitterDistance;
-            splitContainer.SplitterDistance = splitterContainerDistance;
-            lstLog.Font = new Font(lstLog.Font.FontFamily, (float)logFontSize);
-            serviceBusTreeView.Font = new Font(serviceBusTreeView.Font.FontFamily, (float)treeViewFontSize);
+            SetSplitterDistance(mainSplitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, mainSplitterDistance));
+            SetSplitterDistance(splitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, splitterContainerDistance));
+            SetFontSize(lstLog, logFontSize);
+            SetFontSize(serviceBusTreeView, treeViewFontSize);
+            UpdateTreeViewItemHeight();
+        }
+
+        private void SetFontSize(Control control, decimal fontSize)
+        {
+            var effectiveFontSize = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, (float)fontSize);
+            if (Math.Abs((decimal)control.Font.SizeInPoints - (decimal)effectiveFontSize) < 0.01m)
+            {
+                return;
+            }
+
+            control.Font = new Font(control.Font.FontFamily, effectiveFontSize, control.Font.Style, GraphicsUnit.Point);
+        }
+
+        private void SetHeaderPanelFont(HeaderPanel headerPanel, decimal logicalFontSize)
+        {
+            var logicalFont = logicalHeaderFonts[headerPanel];
+            var effectiveFontSize = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, (float)logicalFontSize);
+            var effectiveFont = Math.Abs(effectiveFontSize - (float)logicalFontSize) < 0.01F
+                ? logicalFont
+                : new Font(logicalFont.FontFamily, effectiveFontSize, logicalFont.Style, GraphicsUnit.Point);
+            appliedHeaderFonts.TryGetValue(headerPanel, out var previousFont);
+            headerPanel.HeaderFont = effectiveFont;
+
+            if (ReferenceEquals(effectiveFont, logicalFont))
+            {
+                appliedHeaderFonts.Remove(headerPanel);
+            }
+            else
+            {
+                appliedHeaderFonts[headerPanel] = effectiveFont;
+            }
+
+            if (previousFont != null && !ReferenceEquals(previousFont, effectiveFont))
+            {
+                previousFont.Dispose();
+            }
+        }
+
+        private static void SetSplitterDistance(SplitContainer splitContainer, int distance)
+        {
+            var availableLength = splitContainer.Orientation == Orientation.Horizontal
+                ? splitContainer.ClientSize.Height
+                : splitContainer.ClientSize.Width;
+            var maximumDistance = availableLength - splitContainer.SplitterWidth - splitContainer.Panel2MinSize;
+            if (maximumDistance < splitContainer.Panel1MinSize)
+            {
+                return;
+            }
+
+            splitContainer.SplitterDistance = Math.Max(splitContainer.Panel1MinSize,
+                Math.Min(distance, maximumDistance));
+        }
+
+        private static double GetSplitterRatio(SplitContainer splitContainer)
+        {
+            var availableLength = splitContainer.Orientation == Orientation.Horizontal
+                ? splitContainer.ClientSize.Height
+                : splitContainer.ClientSize.Width;
+            var paneLength = availableLength - splitContainer.SplitterWidth;
+            return paneLength > 0
+                ? Math.Max(0, Math.Min(1, splitContainer.SplitterDistance / (double)paneLength))
+                : 0.5;
+        }
+
+        private static void SetSplitterDistanceFromRatio(SplitContainer splitContainer, double ratio)
+        {
+            var availableLength = splitContainer.Orientation == Orientation.Horizontal
+                ? splitContainer.ClientSize.Height
+                : splitContainer.ClientSize.Width;
+            var paneLength = Math.Max(0, availableLength - splitContainer.SplitterWidth);
+            SetSplitterDistance(splitContainer, (int)Math.Round(paneLength * ratio));
+        }
+
+        private void QueueDpiLayout(double mainSplitterRatio, double treeSplitterRatio)
+        {
+            if (!dpiLayoutUpdatePending)
+            {
+                pendingMainSplitterRatio = mainSplitterRatio;
+                pendingTreeSplitterRatio = treeSplitterRatio;
+                dpiLayoutUpdatePending = true;
+            }
+
+            var revision = ++dpiLayoutRevision;
+            if (!IsHandleCreated || IsDisposed)
+            {
+                ApplyDpiLayout(pendingMainSplitterRatio, pendingTreeSplitterRatio);
+                dpiLayoutUpdatePending = false;
+                return;
+            }
+
+            BeginInvoke(new Action(() =>
+            {
+                if (IsDisposed || revision != dpiLayoutRevision)
+                {
+                    return;
+                }
+
+                dpiLayoutUpdatePending = false;
+                ApplyDpiLayout(pendingMainSplitterRatio, pendingTreeSplitterRatio);
+            }));
+        }
+
+        private void ApplyDpiLayout(double mainSplitterRatio, double treeSplitterRatio)
+        {
+            PerformLayout();
+            LayoutMainSplitContainer();
+            PerformLayoutTree(mainSplitContainer);
+            SetSplitterDistanceFromRatio(mainSplitContainer, mainSplitterRatio);
+            SetSplitterDistanceFromRatio(splitContainer, treeSplitterRatio);
+            PerformLayoutTree(mainSplitContainer);
+            SynchronizeDpiAutoScaleDimensions(DeviceDpi);
+            Invalidate(true);
+        }
+
+        private static void PerformLayoutTree(Control control)
+        {
+            control.PerformLayout();
+            foreach (Control child in control.Controls)
+            {
+                PerformLayoutTree(child);
+            }
+        }
+
+        private void LayoutMainSplitContainer()
+        {
+            var margin = DpiAwareHelper.ScaleToCurrentDpi(this, 16);
+            var top = mainMenuStrip.Bottom + margin;
+            var width = ClientSize.Width - margin * 2;
+            var height = statusStrip.Top - top;
+            if (width > 0 && height > 0)
+            {
+                mainSplitContainer.SetBounds(margin, top, width, height);
+            }
         }
 
         private void receiveMessages_Click(object sender, EventArgs e)

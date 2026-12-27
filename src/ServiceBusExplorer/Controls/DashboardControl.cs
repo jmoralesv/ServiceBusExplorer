@@ -16,14 +16,20 @@ namespace ServiceBusExplorer.Controls
 {
     public class DashboardControl : UserControl, IThemeAware
     {
+        private const int LogicalToolbarHeight = 36;
+        private const int LogicalWarningPanelHeight = 24;
+        private const int LogicalHintHeight = 20;
+        private const int LogicalGridColumnHeaderHeight = 23;
+        private const int LogicalGridRowHeight = 20;
+
         private DataGridView dataGridView;
         private Button refreshButton;
         private CheckBox autoRefreshCheckBox;
         private ComboBox intervalComboBox;
         private Label statusLabel;
-        private Panel toolbarPanel;
+        private TableLayoutPanel toolbarPanel;
         private Timer autoRefreshTimer;
-        private ContextMenuStrip contextMenu;
+        private DpiAwareContextMenuStrip contextMenu;
         private Label hintLabel;
         private Panel warningPanel;
 
@@ -46,8 +52,10 @@ namespace ServiceBusExplorer.Controls
         private Font headerFont;
         private Font cellFont;
         private Font totalFont;
+        private Font toolbarFont;
         private Font hintFont;
         private Font warningFont;
+        private readonly Dictionary<Font, Font> dpiAdjustedFonts = new Dictionary<Font, Font>();
 
         public DashboardControl()
         {
@@ -76,32 +84,178 @@ namespace ServiceBusExplorer.Controls
             writeToLog = log;
         }
 
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            UpdateDpiMetrics();
+        }
+
+        public void UpdateDpiMetrics()
+        {
+            if (dataGridView == null)
+            {
+                return;
+            }
+
+            toolbarPanel.Height = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalToolbarHeight);
+            warningPanel.Height = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalWarningPanelHeight);
+            hintLabel.Height = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalHintHeight);
+
+            var previousDpiFonts = dpiAdjustedFonts.Values.ToList();
+            var currentToolbarFont = GetDpiAdjustedFont(toolbarFont);
+            var currentHeaderFont = GetDpiAdjustedFont(headerFont);
+            var currentCellFont = GetDpiAdjustedFont(cellFont);
+            var currentTotalFont = GetDpiAdjustedFont(totalFont);
+            var currentHintFont = GetDpiAdjustedFont(hintFont);
+            var currentWarningFont = GetDpiAdjustedFont(warningFont);
+
+            toolbarPanel.Font = currentToolbarFont;
+            refreshButton.Font = currentToolbarFont;
+            autoRefreshCheckBox.Font = currentToolbarFont;
+            intervalComboBox.Font = currentToolbarFont;
+            syncWithTreeViewCheckBox.Font = currentToolbarFont;
+            statusLabel.Font = currentToolbarFont;
+            contextMenu.Font = currentToolbarFont;
+            refreshButton.Size = new Size(
+                DpiAwareHelper.ScaleToCurrentDpi(this, 75),
+                DpiAwareHelper.ScaleToCurrentDpi(this, 24));
+            intervalComboBox.Width = DpiAwareHelper.ScaleToCurrentDpi(this, 90);
+            intervalComboBox.Height = Math.Max(
+                DpiAwareHelper.ScaleToCurrentDpi(this, 24),
+                intervalComboBox.PreferredHeight);
+
+            dataGridView.ColumnHeadersDefaultCellStyle.Font = currentHeaderFont;
+            dataGridView.Font = currentCellFont;
+            dataGridView.DefaultCellStyle.Font = currentCellFont;
+            dataGridView.RowsDefaultCellStyle.Font = currentCellFont;
+            dataGridView.AlternatingRowsDefaultCellStyle.Font = currentCellFont;
+            dataGridView.RowTemplate.DefaultCellStyle.Font = currentCellFont;
+            foreach (DataGridViewColumn column in dataGridView.Columns)
+            {
+                column.DefaultCellStyle.Font = column.Name == "Total" ? currentTotalFont : currentCellFont;
+            }
+            var totalColumnIndex = dataGridView.Columns["Total"].Index;
+            if (totalColumnIndex < dataGridView.RowTemplate.Cells.Count)
+            {
+                dataGridView.RowTemplate.Cells[totalColumnIndex].Style.Font = currentTotalFont;
+            }
+
+            hintLabel.Font = currentHintFont;
+            if (warningPanel.Controls.Count > 0)
+            {
+                warningPanel.Controls[0].Font = currentWarningFont;
+            }
+
+            var headerHeight = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalGridColumnHeaderHeight);
+            if (dataGridView.ColumnHeadersHeight != headerHeight)
+            {
+                dataGridView.ColumnHeadersHeight = headerHeight;
+            }
+
+            var rowHeight = DpiAwareHelper.ScaleToCurrentDpi(this, LogicalGridRowHeight);
+            dataGridView.RowTemplate.Height = rowHeight;
+            foreach (DataGridViewRow row in dataGridView.Rows)
+            {
+                if (!row.IsNewRow && row.Height != rowHeight)
+                {
+                    row.Height = rowHeight;
+                }
+
+                row.DefaultCellStyle.Font = currentCellFont;
+                row.Cells[totalColumnIndex].Style.Font = currentTotalFont;
+            }
+
+            toolbarPanel.PerformLayout();
+            foreach (var font in previousDpiFonts)
+            {
+                if (!dpiAdjustedFonts.Values.Any(currentFont => ReferenceEquals(currentFont, font)))
+                {
+                    font.Dispose();
+                }
+            }
+
+        }
+
+        private void DataGridView_HandleCreated(object sender, EventArgs e)
+        {
+            dataGridView.HandleCreated -= DataGridView_HandleCreated;
+            UpdateDpiMetrics();
+        }
+
+        private void RefreshButton_HandleCreated(object sender, EventArgs e)
+        {
+            refreshButton.HandleCreated -= RefreshButton_HandleCreated;
+            refreshButton.Font = GetDpiAdjustedFont(toolbarFont);
+        }
+
+        private Font GetDpiAdjustedFont(Font logicalFont)
+        {
+            var size = DpiAwareHelper.ScaleFontSizeForCurrentDpi(this, logicalFont.SizeInPoints);
+            if (Math.Abs(size - logicalFont.SizeInPoints) < 0.01F)
+            {
+                dpiAdjustedFonts.Remove(logicalFont);
+                return logicalFont;
+            }
+
+            if (dpiAdjustedFonts.TryGetValue(logicalFont, out var adjustedFont) &&
+                Math.Abs(adjustedFont.SizeInPoints - size) < 0.01F)
+            {
+                return adjustedFont;
+            }
+
+            adjustedFont = new Font(logicalFont.FontFamily, size, logicalFont.Style, GraphicsUnit.Point);
+            dpiAdjustedFonts[logicalFont] = adjustedFont;
+            return adjustedFont;
+        }
+
         private void InitializeControls()
         {
             SuspendLayout();
 
+            // Fonts (disposed in Dispose)
+            headerFont = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            cellFont = new Font("Segoe UI", 8.25F);
+            totalFont = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+            toolbarFont = new Font("Microsoft Sans Serif", 8.25F);
+            hintFont = new Font("Segoe UI", 8F);
+            warningFont = new Font("Segoe UI", 8.5F);
+
             // Toolbar panel
-            toolbarPanel = new Panel
+            toolbarPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 36,
-                Padding = new Padding(4)
+                Height = LogicalToolbarHeight,
+                Padding = new Padding(4),
+                ColumnCount = 5,
+                RowCount = 1,
+                GrowStyle = TableLayoutPanelGrowStyle.FixedSize
             };
+            toolbarPanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbarPanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbarPanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbarPanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbarPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            toolbarPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             refreshButton = new Button
             {
                 Text = "Refresh",
-                Location = new Point(4, 6),
-                Size = new Size(75, 24)
+                Size = new Size(75, 24),
+                Font = toolbarFont,
+                Margin = new Padding(0, 0, 6, 0),
+                Anchor = AnchorStyles.Left
             };
             HouseStyle.Apply(refreshButton);
+            refreshButton.HandleCreated += RefreshButton_HandleCreated;
             refreshButton.Click += async (s, e) => await RequestRefreshAsync();
 
             autoRefreshCheckBox = new CheckBox
             {
                 Text = "Auto-refresh",
-                Location = new Point(88, 8),
-                AutoSize = true
+                Font = toolbarFont,
+                AutoSize = true,
+                Margin = new Padding(0, 0, 6, 0),
+                Anchor = AnchorStyles.Left
             };
             autoRefreshCheckBox.CheckedChanged += AutoRefreshCheckBox_CheckedChanged;
 
@@ -109,9 +263,11 @@ namespace ServiceBusExplorer.Controls
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 FlatStyle = FlatStyle.Flat,
-                Location = new Point(190, 6),
                 Size = new Size(90, 24),
-                Enabled = false
+                Font = toolbarFont,
+                Enabled = false,
+                Margin = new Padding(0, 0, 6, 0),
+                Anchor = AnchorStyles.Left
             };
             intervalComboBox.Items.AddRange(new object[] { "1min", "5min", "15min", "30min", "60min" });
             intervalComboBox.SelectedIndex = 0;
@@ -120,26 +276,36 @@ namespace ServiceBusExplorer.Controls
             syncWithTreeViewCheckBox = new CheckBox
             {
                 Text = "Sync with treeview",
-                Location = new Point(290, 8),
+                Font = toolbarFont,
                 AutoSize = true,
-                Checked = true
+                Checked = true,
+                Margin = new Padding(0, 0, 6, 0),
+                Anchor = AnchorStyles.Left
             };
             syncWithTreeViewCheckBox.CheckedChanged += (s, e) => OnSyncWithTreeViewChanged?.Invoke();
 
             statusLabel = new Label
             {
-                Location = new Point(430, 10),
-                AutoSize = true,
-                ForeColor = SystemColors.GrayText
+                AutoSize = false,
+                Dock = DockStyle.Fill,
+                Font = toolbarFont,
+                ForeColor = SystemColors.GrayText,
+                AutoEllipsis = true,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Margin = new Padding(4, 0, 0, 0)
             };
 
-            toolbarPanel.Controls.AddRange(new Control[] { refreshButton, autoRefreshCheckBox, intervalComboBox, syncWithTreeViewCheckBox, statusLabel });
+            toolbarPanel.Controls.Add(refreshButton, 0, 0);
+            toolbarPanel.Controls.Add(autoRefreshCheckBox, 1, 0);
+            toolbarPanel.Controls.Add(intervalComboBox, 2, 0);
+            toolbarPanel.Controls.Add(syncWithTreeViewCheckBox, 3, 0);
+            toolbarPanel.Controls.Add(statusLabel, 4, 0);
 
             // Warning panel (shown when auto-refresh is enabled)
             warningPanel = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 24,
+                Height = LogicalWarningPanelHeight,
                 BackColor = Color.FromArgb(255, 243, 205),
                 Visible = false,
                 Padding = new Padding(8, 4, 0, 0)
@@ -153,13 +319,6 @@ namespace ServiceBusExplorer.Controls
                 AutoSize = false
             };
             warningPanel.Controls.Add(warningLabel);
-
-            // Fonts (disposed in Dispose)
-            headerFont = new Font("Segoe UI", 9F, FontStyle.Bold);
-            cellFont = new Font("Segoe UI", 9F);
-            totalFont = new Font("Segoe UI", 9F, FontStyle.Bold);
-            hintFont = new Font("Segoe UI", 8F);
-            warningFont = new Font("Segoe UI", 8.5F);
 
             // DataGridView
             dataGridView = new DataGridView
@@ -206,9 +365,10 @@ namespace ServiceBusExplorer.Controls
             dataGridView.CellClick += DataGridView_CellClick;
             dataGridView.CellDoubleClick += DataGridView_CellDoubleClick;
             dataGridView.KeyDown += DataGridView_KeyDown;
+            dataGridView.HandleCreated += DataGridView_HandleCreated;
 
             // Context menu
-            contextMenu = new ContextMenuStrip();
+            contextMenu = new DpiAwareContextMenuStrip();
             var refreshItem = new ToolStripMenuItem("Refresh");
             refreshItem.Click += async (s, e) => await RefreshSelectedRowAsync();
             var copyRowItem = new ToolStripMenuItem("Copy row");
@@ -225,7 +385,7 @@ namespace ServiceBusExplorer.Controls
                 Text = "Single click: sync tree  |  Double click: open in Explorer",
                 Dock = DockStyle.Bottom,
                 AutoSize = false,
-                Height = 20,
+                Height = LogicalHintHeight,
                 Font = hintFont,
                 ForeColor = SystemColors.GrayText,
                 Padding = new Padding(4, 2, 0, 0)
@@ -620,6 +780,12 @@ namespace ServiceBusExplorer.Controls
                 totalFont?.Dispose();
                 hintFont?.Dispose();
                 warningFont?.Dispose();
+                toolbarFont?.Dispose();
+                foreach (var font in dpiAdjustedFonts.Values)
+                {
+                    font.Dispose();
+                }
+                dpiAdjustedFonts.Clear();
             }
             base.Dispose(disposing);
         }
