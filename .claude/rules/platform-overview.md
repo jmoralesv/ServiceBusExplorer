@@ -5,17 +5,18 @@
 From the repository root, in PowerShell:
 
 ```powershell
-dotnet restore src\ServiceBusExplorer.sln
+dotnet restore src\ServiceBusExplorer.slnx
 dotnet build src\ServiceBusExplorer\ServiceBusExplorer.csproj -c Release --no-restore -v q -nologo
 $env:FILE_VERSION = '1.0.0.1'; dotnet test src\ServiceBusExplorer.Tests\ServiceBusExplorer.Tests.csproj -c Release --no-restore
 .\src\ServiceBusExplorer\bin\Release\ServiceBusExplorer.exe
 ```
 
-- `TreatWarningsAsErrors` is on. The MSB3884 ruleset warning is the only expected one.
+- `TreatWarningsAsErrors` is on. Two warnings are expected: the MSB3884 ruleset warning and "Upstream release baseline is unavailable".
 - Release test runs need `FILE_VERSION`; `FileVersionShould` throws without it.
+- Some of upstream's tests open real windows and can leave error dialogs on the screen. Tell the user before running the tests.
 - Don't use `dotnet run`. Build, start the exe, and close the app before rebuilding (the exe is locked while it runs).
 - No test covers DPI. DPI is verified with the probe (see `.github/HANDOVER.md`, "The DPI probe") and by the user's eyes.
-- This branch uses `src\ServiceBusExplorer.sln`; `upstream/main` already moved to `.slnx`.
+- The solution file is `src\ServiceBusExplorer.slnx`. The app needs Windows 10 or later; there is no fallback for older systems.
 
 ## Technology
 
@@ -30,9 +31,9 @@ $env:FILE_VERSION = '1.0.0.1'; dotnet test src\ServiceBusExplorer.Tests\ServiceB
 ```
 src/
 ├── ServiceBusExplorer/          WinForms app
-│   ├── Forms/                   28 forms, all derived from DpiAwareForm
+│   ├── Forms/                   30 forms, all derived from DpiAwareForm, which derives from upstream's ThemedForm
 │   ├── Controls/                Handle*Control (entity editors), Test*Control, ListenerControl, DashboardControl, DpiAwareContextMenuStrip
-│   ├── UIHelpers/               Grouper, HeaderPanel, TabControlHelper, NativeMethods, DpiAwareHelper
+│   ├── UIHelpers/               Grouper, HeaderPanel, TabControlHelper, NativeMethods, DpiAwareHelper, Theming/ (upstream's theme layer)
 │   ├── Helpers/                 non-UI helpers
 │   ├── App.config               DPI settings (System.Windows.Forms.ApplicationConfigurationSection)
 │   └── app.manifest             supported operating systems only
@@ -50,9 +51,9 @@ Remotes: `origin` is the fork, `upstream` is `paolosalvatori/ServiceBusExplorer`
 | Branch | Role |
 |---|---|
 | `fork-tooling` | Fork-only docs (`.github/*.md`, `.github/instructions/`, `.claude/`). Never submitted upstream. |
-| `440-1-foundation` | Layer 1 product commits on top of `fork-tooling`. Product changes only. |
+| `440-1-foundation` | Layer 1: eight consolidated product commits on top of `fork-tooling`. Product changes only. |
 | `high-dpi-commits` | The 2024 work. Source material: re-apply its intent, never cherry-pick it. |
 | `first-set-changes`, `second-set-changes` | Branches of the old pull requests #797 and #800. Historical. |
-| `upstream/main` | Far ahead of this branch's base. The upstream pull request branch starts from it. |
+| `upstream/main` | The fork's `main` was synced with it on 2026-12-26. The upstream pull request branch starts from it. |
 
 Layers 2 to 9 (`440-2-handle-controls` to `440-9-listener`) follow, one upstream pull request at a time. The layer plan is in `.github/instructions/high-dpi-status.md`, "Layer plan".

@@ -16,6 +16,7 @@
   1. `git worktree add $env:TEMP\sbe-fork-tooling fork-tooling`, edit and commit there, then `git worktree remove $env:TEMP\sbe-fork-tooling`.
   2. On the layer branch: `git rebase fork-tooling`. The branches share no changed files.
   3. After the user approves: `git push origin fork-tooling`, then `git push --force-with-lease=<branch>:<previous remote hash> origin <branch>`.
+- Update the status files (`.github/instructions/high-dpi-status.md` and the others) at the end of a session, when the user asks, or before a compaction, not after every fix. Until then, the commit message is the record.
 - The 2024 branches (`high-dpi-commits`, `first-set-changes`, `second-set-changes`) are source material. Re-apply their intent on the current code; never cherry-pick them.
 
 ## Upstream

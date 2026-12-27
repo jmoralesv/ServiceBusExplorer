@@ -22,7 +22,7 @@ When working in this fork, assume High DPI correctness is the overarching concer
 - **Main app and test frameworks**: .NET Framework 4.8 (`net48`)
 - **Shared .NET Framework libraries**: .NET Framework 4.7.2 (`net472`)
 - **Class libraries**: .NET Standard 2.0 (`netstandard2.0`)
-- **Solution file**: `src/ServiceBusExplorer.sln` (legacy .sln format)
+- **Solution file**: `src/ServiceBusExplorer.slnx`
 - **Test framework**: xUnit + FluentAssertions
 - **CI**: GitHub Actions on `windows-2022`
 

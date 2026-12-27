@@ -10,7 +10,7 @@ Everything under `.claude/` is fork-only, like the rest of the `fork-tooling` br
 
 Read these before working on the High DPI layers:
 
-- `.github/HANDOVER.md`: current state, the DPI probe, and open items.
+- `.github/HANDOVER.md`: current state (its first section), the DPI probes, and background.
 - `.github/instructions/high-dpi-status.md`: the detailed status. Read "Root causes already found (do not rediscover)" before changing DPI code.
 - `.github/instructions/high-dpi-plan.md`: read it when starting a layer ("Phase 2", the loop for each layer) or preparing an upstream pull request ("Phase 3"), not before every DPI change. Everything below "Current Status" is historical.
 

@@ -15,7 +15,7 @@ The app runs PerMonitorV2 on .NET Framework 4.8 with `AutoScaleMode.Dpi`. This d
 
 ## Forms
 
-- Every form derives from `DpiAwareForm`, never from `Form` directly.
+- Every form derives from `DpiAwareForm`, never from `Form` or `ThemedForm` directly. `DpiAwareForm` derives from upstream's `ThemedForm`.
 - Put DPI-dependent metrics (fonts set in code, item heights, splitter distances, hand-made layout) in an `OnDpiScaleChanged()` override. It runs once after the handle is created and on every DPI change.
 - Don't set `AutoScaleDimensions` yourself during a DPI change. `DpiAwareForm.OnDpiChanged` synchronizes it with the old DPI before calling base, and any other order leaves padding and margins at the old DPI.
 - Don't read a child control's `Handle` in a form's constructor. It creates the child in the parking window at the system DPI, and its font is then scaled twice.
@@ -43,11 +43,15 @@ The app runs PerMonitorV2 on .NET Framework 4.8 with `AutoScaleMode.Dpi`. This d
 ## Layout
 
 - Prefer `TableLayoutPanel` and anchoring over layout code.
+- Autoscaling does not scale the size of a control with `AutoSize`. Don't anchor an auto-sized panel to both sides; dock it, or use a `TableLayoutPanel`.
+- WinForms does not scale margins inside a nested `UserControl` reliably across DPI changes. Keep them in 96-DPI units and restore them from the form's `OnDpiScaleChanged`.
+- Don't rely on bottom or right anchors after setting `ClientSize` inside `OnDpiScaleChanged`; place those controls in the same method.
 - Custom-painted controls (`HeaderPanel`, `Grouper`, `TabControlHelper`) compute their metrics at paint or layout time from the current DPI. Don't cache device pixels across DPI changes.
 
 ## Verification
 
 - Compare against GA 6.3.1 at 100%. The 100% laptop is mandatory for every change, plus one 4K monitor: the previous attempt was reverted for a regression at 100%.
+- Open every variant of a dialog, including optional parts that code shows later (the Delete dialog's deletion check was missed this way).
 - Test launching on each monitor and moving in both directions. A form launched on a monitor whose DPI differs from the system DPI takes a different code path (the startup replay) from a form that is moved there.
 - Before comparing fonts, check `logFontSize` and `treeViewFontSize` in the user's `UserSettings.config`. Larger values there are a setting, not a DPI bug.
 - Also check the UI that is new since 2024: the Dashboard tab, the TreeView filter box, and the Event Grid screens.

@@ -1,6 +1,18 @@
 # Handover: High DPI work on the Service Bus Explorer fork
 
-Last updated: 2026-12-26. GitHub Copilot CLI wrote this file for Claude Code, which takes over the work. Read it first, then the files listed in "Where the details are".
+Last updated: 2026-12-26 (end of day, by Claude Code). GitHub Copilot CLI wrote this file for Claude Code, which took over the work on 2026-12-26. Read it first, then the files listed in "Where the details are".
+
+## State at the end of 2026-12-26 (read this first)
+
+Claude Code took over on 2026-12-26. This section is newer than the rest of the file; where they disagree, this section and `high-dpi-status.md` are right.
+
+- **Upstream sync:** the fork's `main` equals `upstream/main` (`318b460`). Upstream added a theme layer (dark mode, `ThemedForm`, `UIHelpers/Theming/`), moved to `src/ServiceBusExplorer.slnx`, and now has 588 unit tests.
+- **Branches:** `fork-tooling` is rebased onto the new `main`. `440-1-foundation` is `fork-tooling` plus eight consolidated product commits (93 files); the 50 earlier commits are in the local branch `backup/440-1-foundation-pre-upstream` until the user's visual recheck passes. Details and the mapping from old to new commit titles: `high-dpi-status.md`, "Upstream sync and consolidation (2026-12-26)".
+- **Fixed today:** the Delete dialog's deletion check (root cause 18) and MainForm's start position (root cause 19). The user's check of the six PR1 dialogs passed.
+- **Decided today:** Windows 10 is the minimum, with no fallback; `MessageForm`, `ContainerForm` and the Event Grid screens are not tested in PR1 (Event Grid goes to layer 2); the `CheckBoxComboBox` list is a known issue; status files are updated at the end of a session.
+- **Next:** the user's visual recheck of the merged build, the user's diff review of the eight commits, the tests on the ThinkPad P16 (250%) and the Surface Pro 8 (125%), then `pr/440-1-foundation`, the PR description and the comment on #440. See "What remains before PR1" in `high-dpi-status.md`.
+- **Tools:** Claude's own probe is in `C:\Users\Jorge\.claude\dpi-probe\` (see "Claude's dialog probe (2026-12-26)" in `high-dpi-status.md`). Claude Code reads `.claude/CLAUDE.md` and `.claude/rules/`.
+- **Counts now:** 30 forms on `DpiAwareForm`, 43 `DpiAwareContextMenuStrip` instances.
 
 ## The project
 
@@ -17,11 +29,11 @@ Remotes: `origin` = `git@github.com:jmoralesv/ServiceBusExplorer.git`, `upstream
 | Branch | What it is |
 |---|---|
 | `fork-tooling` | Fork-only documentation: `.github/copilot-instructions.md`, `.github/instructions/*.md`, and this file. Based on `main` at `90b3f29` (2026-07-17). Pushed to origin; never submitted upstream. |
-| `440-1-foundation` | Layer 1, the candidate for the first upstream PR: 45 product commits (2026-09-20 to 2026-12-26) on top of `fork-tooling`. It changes no `.github` file. Pushed to origin. |
+| `440-1-foundation` | Layer 1, the candidate for the first upstream PR: eight consolidated product commits on top of `fork-tooling` (since 2026-12-26; 50 commits before). It changes no `.github` or `.claude` file. Pushed to origin. |
 | `main` | Local `main` is still at the base `90b3f29`; `origin/main` is at `3d0afb6` (2026-10-08). `upstream/main` (`a10ea77`, 2026-12-02) is 266 commits ahead of the base. |
 | `high-dpi-commits` | The 2024 work (52 commits), mapped to the nine layers in `high-dpi-status.md` ("Layer plan"). Source material only: re-apply its intent on the current code, never cherry-pick it blindly. |
 | `first-set-changes`, `second-set-changes` | The branches of PR #797 and PR #800. Historical. |
-| `backup/440-1-foundation-pre-rebase` | Local backup from 2026-12-17. Delete it once `pr/440-1-foundation` exists. |
+| `backup/440-1-foundation-pre-upstream` | Local backup of the 50 commits before the consolidation on 2026-12-26. Delete it after the user's visual recheck of the merged build. |
 
 Fork issues #1 to #9 track the nine layers (labels `high-dpi` and `pr-1` to `pr-9`); all are open. The `gh stack` extension (github/gh-stack v0.1.1) is installed, but the stack is kept by hand: product fixes are new commits on `440-1-foundation`, and docs changes go to `fork-tooling`:
 
@@ -34,17 +46,17 @@ Fork issues #1 to #9 track the nine layers (labels `high-dpi` and `pr-1` to `pr-
 From the repository root, in PowerShell:
 
 ```powershell
-dotnet restore src\ServiceBusExplorer.sln
+dotnet restore src\ServiceBusExplorer.slnx
 dotnet build src\ServiceBusExplorer\ServiceBusExplorer.csproj -c Release --no-restore -v q -nologo
 $env:FILE_VERSION = '1.0.0.1'; dotnet test src\ServiceBusExplorer.Tests\ServiceBusExplorer.Tests.csproj -c Release --no-restore
 .\src\ServiceBusExplorer\bin\Release\ServiceBusExplorer.exe
 ```
 
 - `TreatWarningsAsErrors` is on; the only warning is the benign MSB3884 ruleset warning.
-- Release test runs need `FILE_VERSION`, because `FileVersionShould` throws without it. All 110 tests pass on `440-1-foundation`. None of them covers DPI; DPI is verified visually and with the probe below.
+- Release test runs need `FILE_VERSION`, because `FileVersionShould` throws without it. All 588 tests pass on `440-1-foundation` (some of upstream's tests open real windows and can leave error dialogs open; warn the user before a run). None of them covers DPI; DPI is verified visually and with the probe below.
 - Don't use `dotnet run`: build, then start the exe, and close the app before rebuilding.
 - The product version embeds the last commit's hash at build time (for example `1.4.2+a54a4e3…`), so it does not show uncommitted changes. Because its version is lower than the latest release, a development build shows a "New Version … is available" link at the top right of the main window.
-- Upstream switched to a `.slnx` solution file in paolosalvatori/ServiceBusExplorer#905; this branch still uses `src\ServiceBusExplorer.sln`.
+- The solution file is `src\ServiceBusExplorer.slnx` since the upstream sync on 2026-12-26.
 
 ## Application layout
 
@@ -159,6 +171,8 @@ Other reference material in the session folder `C:\Users\Jorge\.copilot\session-
 - `checkpoints\`: summaries of the Copilot CLI session (001 to 019). The `.github` files supersede them.
 
 ## Open items before PR1 goes upstream
+
+**Superseded on 2026-12-26:** the current list is "What remains before PR1" in `high-dpi-status.md`. Of the items below, 2 is done, 3 is decided (Windows 10, no fallback), 4 is fixed, and 6 is half done (the branch already sits on the current upstream as eight commits).
 
 1. **Diff review (user):** in progress, at https://github.com/jmoralesv/ServiceBusExplorer/compare/fork-tooling...440-1-foundation. Fix each finding in its own commit.
 2. **Human check of six dialogs (user):** ChangeStatusForm, ClipboardForm, DeleteForm, NewVersionAvailableForm, ParameterForm, and SelectEntityForm. The steps are in `high-dpi-status.md`, "Human check of the six PR1 dialogs". The probe already checked them; this is the user's visual confirmation.
