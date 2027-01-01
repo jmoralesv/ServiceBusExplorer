@@ -116,4 +116,5 @@ See `.github/instructions/csharp.instructions.md` for C#-specific conventions.
 - Fork issues track each change set and reference upstream issue #440.
 - The `fork-tooling` branch (which contains this file) is fork-only and is **never** submitted upstream; feature branches are cleaned of it before opening an upstream PR.
 - When referencing the upstream issue in commits/PRs, use the full form `paolosalvatori/ServiceBusExplorer#440`.
-- Current state, verification tools, open items, and next steps: `.github/HANDOVER.md`; details in `.github/instructions/high-dpi-status.md`.
+- Current state, verification tools, open items, and next steps: `HANDOVER.md` in `E:\Repos\ServiceBusExplorer-notes\`, a plain folder outside the repository, without git; details in `high-dpi-status.md` and `high-dpi-plan.md` in the same folder.
+- Write a finding, a fix, a decision, or a test result to those files when it happens: edit them in place, with no commit. Claude Code reads and writes the same files, so they are the handover between both tools.

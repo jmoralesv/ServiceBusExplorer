@@ -8,11 +8,13 @@ This file guides Claude Code in this repository. It is short on purpose. Detaile
 
 Everything under `.claude/` is fork-only, like the rest of the `fork-tooling` branch. It never goes upstream.
 
-Read these before working on the High DPI layers:
+The status notes live outside the repository, in `E:\Repos\ServiceBusExplorer-notes\` (a plain folder without git). Read these before working on the High DPI layers:
 
-- `.github/HANDOVER.md`: current state (its first section), the DPI probes, and background.
-- `.github/instructions/high-dpi-status.md`: the detailed status. Read "Root causes already found (do not rediscover)" before changing DPI code.
-- `.github/instructions/high-dpi-plan.md`: read it when starting a layer ("Phase 2", the loop for each layer) or preparing an upstream pull request ("Phase 3"), not before every DPI change. Everything below "Current Status" is historical.
+- `HANDOVER.md`: the rules for the notes folder, the current state (its "State on ..." section), the DPI probes, and background. Read it first after a handover or a compaction.
+- `high-dpi-status.md`: the detailed status. Read "Root causes already found (do not rediscover)" before changing DPI code.
+- `high-dpi-plan.md`: read it when starting a layer ("Phase 2", the loop for each layer) or preparing an upstream pull request ("Phase 3"), not before every DPI change. Everything below "Current Status" is historical.
+
+Write a finding, a fix, a decision, or a test result to these files when it happens: edit them in place, with no commit. Keep the state section of `HANDOVER.md` current. These notes are what survives a compaction and a handover to or from GitHub Copilot.
 
 When these files and the code disagree, trust the code and say so.
 

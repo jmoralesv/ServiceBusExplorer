@@ -15,7 +15,7 @@ $env:FILE_VERSION = '1.0.0.1'; dotnet test src\ServiceBusExplorer.Tests\ServiceB
 - Release test runs need `FILE_VERSION`; `FileVersionShould` throws without it.
 - Some of upstream's tests open real windows and can leave error dialogs on the screen. Tell the user before running the tests.
 - Don't use `dotnet run`. Build, start the exe, and close the app before rebuilding (the exe is locked while it runs).
-- No test covers DPI. DPI is verified with the probe (see `.github/HANDOVER.md`, "The DPI probe") and by the user's eyes.
+- No test covers DPI. DPI is verified with the probe (see `HANDOVER.md` in the notes folder, "The DPI probe") and by the user's eyes.
 - The solution file is `src\ServiceBusExplorer.slnx`. The app needs Windows 10 or later; there is no fallback for older systems.
 
 ## Technology
@@ -50,10 +50,12 @@ Remotes: `origin` is the fork, `upstream` is `paolosalvatori/ServiceBusExplorer`
 
 | Branch | Role |
 |---|---|
-| `fork-tooling` | Fork-only docs (`.github/*.md`, `.github/instructions/`, `.claude/`). Never submitted upstream. |
+| `fork-tooling` | Fork-only tool instructions (`.claude/`, `.github/copilot-instructions.md`, `.github/instructions/csharp.instructions.md`). Never submitted upstream. |
 | `440-1-foundation` | Layer 1: eight consolidated product commits on top of `fork-tooling`. Product changes only. |
 | `high-dpi-commits` | The 2024 work. Source material: re-apply its intent, never cherry-pick it. |
 | `first-set-changes`, `second-set-changes` | Branches of the old pull requests #797 and #800. Historical. |
 | `upstream/main` | The fork's `main` was synced with it on 2026-12-26. The upstream pull request branch starts from it. |
 
-Layers 2 to 9 (`440-2-handle-controls` to `440-9-listener`) follow, one upstream pull request at a time. The layer plan is in `.github/instructions/high-dpi-status.md`, "Layer plan".
+The status notes are not on any branch: they live in `E:\Repos\ServiceBusExplorer-notes\`, a plain folder without git.
+
+Layers 2 to 9 (`440-2-handle-controls` to `440-9-listener`) follow, one upstream pull request at a time. The layer plan is in `high-dpi-status.md` in the notes folder, "Layer plan".

@@ -5,7 +5,7 @@ paths:
 
 # High DPI rules
 
-The app runs PerMonitorV2 on .NET Framework 4.8 with `AutoScaleMode.Dpi`. This decision is locked. Before changing DPI code, read "Root causes already found (do not rediscover)" in `.github/instructions/high-dpi-status.md`.
+The app runs PerMonitorV2 on .NET Framework 4.8 with `AutoScaleMode.Dpi`. This decision is locked. Before changing DPI code, read "Root causes already found (do not rediscover)" in `high-dpi-status.md` in the notes folder (`E:\Repos\ServiceBusExplorer-notes\`).
 
 ## Configuration
 

@@ -12,11 +12,11 @@
 ## Where changes go
 
 - Product changes: new commits on the layer branch (`440-1-foundation` today). A layer branch changes no fork-only file.
-- Fork-only files (`.github/*.md`, `.github/instructions/`, `.claude/`): commit on `fork-tooling` through a temporary worktree, then rebase the layer branch onto it:
+- Tool instruction files (`.claude/`, `.github/copilot-instructions.md`, `.github/instructions/csharp.instructions.md`): commit on `fork-tooling` through a temporary worktree, then rebase the layer branch onto it:
   1. `git worktree add $env:TEMP\sbe-fork-tooling fork-tooling`, edit and commit there, then `git worktree remove $env:TEMP\sbe-fork-tooling`.
   2. On the layer branch: `git rebase fork-tooling`. The branches share no changed files.
   3. After the user approves: `git push origin fork-tooling`, then `git push --force-with-lease=<branch>:<previous remote hash> origin <branch>`.
-- Update the status files (`.github/instructions/high-dpi-status.md` and the others) at the end of a session, when the user asks, or before a compaction, not after every fix. Until then, the commit message is the record.
+- Status notes (`HANDOVER.md`, `high-dpi-status.md`, `high-dpi-plan.md`) are not in the repository. They live in `E:\Repos\ServiceBusExplorer-notes\`. Edit them in place when something is found, fixed or decided; they need no commit, rebase or push. Never add them to a branch again.
 - The 2024 branches (`high-dpi-commits`, `first-set-changes`, `second-set-changes`) are source material. Re-apply their intent on the current code; never cherry-pick them.
 
 ## Upstream
