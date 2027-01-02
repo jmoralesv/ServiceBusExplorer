@@ -4670,7 +4670,7 @@ namespace ServiceBusExplorer.Forms
                         ok = true;
                     }
                     var width = panelMain.Width - 4;
-                    var height = panelMain.Height - (panelMain.HeaderHeight + 6);
+                    var height = panelMain.Height - (panelMain.HeaderHeight + DpiAwareHelper.ScaleToCurrentDpi(panelMain, 2));
                     control.Width = width < ControlMinWidth ? ControlMinWidth : width;
                     control.Height = height < ControlMinHeight ? ControlMinHeight : height;
                 }
