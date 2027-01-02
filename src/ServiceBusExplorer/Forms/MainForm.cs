@@ -242,6 +242,7 @@ namespace ServiceBusExplorer.Forms
         private bool importing;
         private readonly int mainSplitterDistance;
         private readonly int splitterContainerDistance;
+        private bool dpiStateCaptured;
         private bool dpiLayoutInitialized;
         private bool dpiLayoutUpdatePending;
         private int dpiLayoutRevision;
@@ -333,6 +334,7 @@ namespace ServiceBusExplorer.Forms
             defaultSettings.SetDefault();
             treeViewFontSize = defaultSettings.TreeViewFontSize;
             logFontSize = defaultSettings.LogFontSize;
+            dpiStateCaptured = true;
             SetFontSize(serviceBusTreeView, treeViewFontSize);
             SetFontSize(lstLog, logFontSize);
             Trace.Listeners.Add(new LogTraceListener(MainForm.StaticWriteToLog));
@@ -6950,6 +6952,13 @@ namespace ServiceBusExplorer.Forms
 
         protected override void OnDpiScaleChanged()
         {
+            // The constructor captures the sizes and fonts that are restored here. A main window created
+            // without it, as the window tests create theirs, has none and keeps the designer's layout.
+            if (!dpiStateCaptured)
+            {
+                return;
+            }
+
             if (!dpiLayoutInitialized)
             {
                 SetSplitterDistance(mainSplitContainer, DpiAwareHelper.ScaleToCurrentDpi(this, mainSplitterDistance));
