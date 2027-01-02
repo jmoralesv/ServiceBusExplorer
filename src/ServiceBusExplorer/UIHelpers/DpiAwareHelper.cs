@@ -106,6 +106,17 @@ namespace ServiceBusExplorer.UIHelpers
                 dropDown.Opening -= ScaleMenuCheckMarks;
                 dropDown.Opening += ScaleMenuCheckMarks;
             }
+            else if (toolStrip is MenuStrip)
+            {
+                // The designer stores the image size in 96-DPI pixels and WinForms scales it only when the
+                // DPI changes. The dropdowns of a menu bar that starts at another DPI would draw the scaled
+                // check mark into that unscaled rectangle and cut it.
+                var imageSize = toolStrip.LogicalToDeviceUnits(logicalCheckMarkSize);
+                if (toolStrip.ImageScalingSize != imageSize)
+                {
+                    toolStrip.ImageScalingSize = imageSize;
+                }
+            }
 
             AttachToSubmenus(toolStrip);
         }
