@@ -568,7 +568,7 @@
         private CustomTrackBar trackBarPartitionCount;
         private System.Windows.Forms.Label lblPartitionCountValue;
         private System.Windows.Forms.BindingSource authorizationRulesBindingSource;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip entityInformationContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip entityInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
         private System.Windows.Forms.DataGridView dataPointDataGridView;
         private CustomTrackBar trackBarMessageRetentionInDays;

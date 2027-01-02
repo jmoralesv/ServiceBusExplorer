@@ -434,7 +434,7 @@
         private System.Windows.Forms.ListView propertyListView;
         private System.Windows.Forms.ColumnHeader nameColumnHeader;
         private System.Windows.Forms.ColumnHeader valueColumnHeader;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip entityInformationContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip entityInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
         private System.Windows.Forms.TabPage tabPagePartitions;
         private Grouper grouperPartitionsList;

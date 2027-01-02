@@ -1195,7 +1195,7 @@
         private System.Windows.Forms.SplitContainer messageMainSplitContainer;
         private Grouper grouperMessageList;
         private System.Windows.Forms.DataGridView messagesDataGridView;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip messagesContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip messagesContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem repairAndResubmitMessageToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem resubmitSelectedMessagesInBatchModeToolStripMenuItem;
         private System.Windows.Forms.PictureBox pictFindMessages;
@@ -1231,7 +1231,7 @@
         private System.Windows.Forms.Label lblMessagesPerSecond;
         private System.Windows.Forms.ComboBox cboReceiverInspector;
         private System.Windows.Forms.Label lblReceiverInspector;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip entityInformationContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip entityInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private System.Windows.Forms.ToolStripMenuItem saveSelectedMessageToolStripMenuItem;

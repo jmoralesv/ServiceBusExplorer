@@ -3452,7 +3452,7 @@
         private System.Windows.Forms.TextBox txtMpnsPayload;
         private System.Windows.Forms.BindingSource mpnsHeadersBindingSource;
         private System.Windows.Forms.BindingSource mpnsTagsBindingSource;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip registrationContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip registrationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem deleteRegistrationToolStripMenuItem;
         private System.Windows.Forms.ImageList imageList;
         private System.Windows.Forms.TextBox txtCurrentRegistrationPage;

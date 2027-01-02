@@ -29,7 +29,7 @@ namespace ServiceBusExplorer.Controls
         private Label statusLabel;
         private TableLayoutPanel toolbarPanel;
         private Timer autoRefreshTimer;
-        private DpiAwareContextMenuStrip contextMenu;
+        private ContextMenuStrip contextMenu;
         private Label hintLabel;
         private Panel warningPanel;
 

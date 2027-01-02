@@ -176,7 +176,7 @@
         private System.Windows.Forms.ListView propertyListView;
         private System.Windows.Forms.ColumnHeader nameColumnHeader;
         private System.Windows.Forms.ColumnHeader valueColumnHeader;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip partitionInformationContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip partitionInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
     }
 }

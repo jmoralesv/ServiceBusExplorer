@@ -485,7 +485,7 @@ namespace ServiceBusExplorer.Forms
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem8;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem9;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem10;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip logContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip logContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyAllToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem copySelectedToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator27;

@@ -2467,10 +2467,10 @@
         private System.Windows.Forms.BindingSource authorizationRulesBindingSource;
         private Grouper grouperAuthorizationRuleList;
         private System.Windows.Forms.DataGridView authorizationRulesDataGridView;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip messagesContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip messagesContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem repairAndResubmitMessageToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem resubmitSelectedMessagesInBatchModeToolStripMenuItem;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip deadletterContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip deadletterContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem repairAndResubmitSharedDeadletterToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem resubmitSelectedSharedDeadletterInBatchModeToolStripMenuItem;
         private System.Windows.Forms.PictureBox pictFindMessages;

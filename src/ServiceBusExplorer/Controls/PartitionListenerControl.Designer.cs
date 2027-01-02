@@ -1170,7 +1170,7 @@
         private System.Windows.Forms.SplitContainer eventDataMainSplitContainer;
         private Grouper grouperMessageList;
         private System.Windows.Forms.DataGridView eventDataDataGridView;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip eventDataContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip eventDataContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem viewAndSaveEventDataToolStripMenuItem;
         private NumericTextBox txtRefreshInformation;
         private System.Windows.Forms.Label lblRefreshInformation;
@@ -1200,7 +1200,7 @@
         private System.Windows.Forms.ComboBox cboEventDataPerSecond;
         private System.Windows.Forms.ComboBox cboReceiverInspector;
         private System.Windows.Forms.Label lblReceiverInspector;
-        private ServiceBusExplorer.Controls.DpiAwareContextMenuStrip partitionInformationContextMenuStrip;
+        private System.Windows.Forms.ContextMenuStrip partitionInformationContextMenuStrip;
         private System.Windows.Forms.ToolStripMenuItem copyPartitionInformationToClipboardMenuItem;
         private NumericTextBox txtMaxBatchSize;
         private System.Windows.Forms.Label lblMaxBatchSize;
