@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 using ServiceBusExplorer.UIHelpers;
@@ -30,6 +31,19 @@ namespace ServiceBusExplorer.Controls
         public DpiAwareContextMenuStrip(IContainer container)
             : base(container)
         {
+        }
+
+        // A context menu computes its paddings for 96 DPI when it is constructed, and the designer sets its image
+        // size in 96-DPI pixels. WinForms scales both only when the menu's DPI changes, so a menu created at
+        // another DPI, on a computer whose only monitor is at 200% for example, had cramped rows and cut check
+        // marks. Run the same rescaling for a menu that starts at that DPI.
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            if (DeviceDpi != DpiAwareHelper.LogicalDpi)
+            {
+                RescaleConstantsForDpi(DpiAwareHelper.LogicalDpi, DeviceDpi);
+            }
         }
 
         protected override void SetVisibleCore(bool visible)

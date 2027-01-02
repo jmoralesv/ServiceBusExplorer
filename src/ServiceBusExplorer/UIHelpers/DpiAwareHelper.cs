@@ -9,6 +9,7 @@ namespace ServiceBusExplorer.UIHelpers
 {
     internal static class DpiAwareHelper
     {
+        internal const int LogicalDpi = 96;
         private static readonly int systemDpi = GetSystemDpi();
         private static readonly Size logicalCheckMarkSize = new Size(16, 16);
         private static readonly FieldInfo[] menuCheckMarkImageFields = new[] { "checkedImage", "indeterminateCheckedImage" }
